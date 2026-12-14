@@ -19,7 +19,7 @@
 "language" = "Language";
 "system_language" = "System language";
 "network" = "Listening ports";
-"privacy_note" = "Local network only. No account or cloud service. Device identities are exchanged inside encrypted sessions.";
+"privacy_note" = "Media stays on your local network. Updates use GitHub.";
 "rescan" = "Search again";
 "connect_address" = "Connect by address";
 "connect" = "Connect";
@@ -30,7 +30,7 @@
 "searching_devices" = "Searching for devices";
 "same_network_hint" = "Open YM_Link in Youmu on your headset and join the same Wi-Fi network.";
 "local_private" = "Local connection · Encrypted";
-"local_network" = "Local network only";
+"local_network" = "Local streaming";
 "waiting_headset" = "Waiting for a Youmu headset";
 "choose_device" = "Choose a device to connect";
 "connection_hint" = "Once connected, you can mirror your screen. Shared folders can be configured now.";
@@ -149,3 +149,15 @@
 "pairing_incorrect" = "Incorrect pairing code";
 "pairing_retry" = "Reconnect";
 "pairing_verifying" = "Pairing…";
+"update_auto" = "Automatic updates";
+"update_check" = "Check & update";
+"update_cancel" = "Cancel update";
+"update_open" = "Downloads";
+"update_checking" = "Checking…";
+"update_current" = "No new release available";
+"update_failed" = "Update failed. Try again.";
+"update_downloading" = "Downloading update…";
+"update_ready" = "Installs when you quit";
+"update_move" = "Move YM_Link to Applications to update.";
+"update_manual" = "Download the new version from GitHub";
+"update_hint" = "Check GitHub and install verified releases when you quit.";

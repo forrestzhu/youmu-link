@@ -39,10 +39,12 @@ public partial class App : Application
         {
             instance.Dispose();
             instance = null;
-            if (!e.Args.Contains("--smoke-test", StringComparer.Ordinal)) MessageBox.Show(localizer["already_running"], "YM_Link", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (!SoftwareUpdate.Installing() && !e.Args.Contains("--smoke-test", StringComparer.Ordinal)) MessageBox.Show(localizer["already_running"], "YM_Link", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown(4);
             return;
         }
+        // A second launch must not reopen the installed files during replacement.
+        if (SoftwareUpdate.Installing()) { Shutdown(0); return; }
         if (e.Args.Contains("--smoke-test", StringComparer.Ordinal))
         {
             // Exercise the real backend without opening capture or inventing a device.
@@ -88,6 +90,7 @@ public partial class App : Application
             window.MinimizeToTray = false;
         }
         window.Show();
+        window.StartUpdates();
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -11,6 +11,8 @@ static void Check(bool ok, string message)
     if (!ok) throw new InvalidOperationException(message);
 }
 
+UpdateTests.Run();
+
 var en = new Localizer("en");
 var zh = new Localizer("zh-Hans");
 foreach (var (status, trusted, english, chinese, canDisconnect) in new[]

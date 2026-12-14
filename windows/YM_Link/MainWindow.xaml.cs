@@ -14,6 +14,7 @@ namespace YM_Link;
 
 public partial class MainWindow : Window
 {
+    private readonly SoftwareUpdate updates;
     private readonly NativeBackend backend = new();
     private readonly CancellationTokenSource cancellation = new();
     private readonly ErrorCursor errors = new();
@@ -36,7 +37,9 @@ public partial class MainWindow : Window
     internal MainWindow(Localizer localizer)
     {
         this.localizer = localizer;
+        updates = new SoftwareUpdate(RenderUpdate);
         InitializeComponent();
+        RenderUpdate();
         PeerList.ItemsSource = peers;
         DisplayChoice.ItemsSource = displays;
         ShareList.ItemsSource = shares;
@@ -47,6 +50,32 @@ public partial class MainWindow : Window
         rendering = false;
         UpdateWorkspaceHeading();
         Render();
+    }
+
+    internal void StartUpdates() => updates.Start();
+
+    private void RenderUpdate()
+    {
+        UpdateAuto.IsChecked = updates.Automatic;
+        UpdateVersion.Text = "v" + SoftwareUpdate.Current.ToString(3);
+        UpdateButton.IsEnabled = updates.CanCheck || updates.Next != null;
+        UpdateButton.Content = L(updates.Next != null ? "update_cancel" :
+            updates.Status == "update_manual" ? "update_open" : "update_check");
+        UpdateStatus.Text = (updates.Next is string version ? version + " · " : "") +
+            (updates.Status == "" ? "" : L(updates.Status));
+    }
+
+    private void UpdateToggled(object sender, RoutedEventArgs e) => updates.Toggle(UpdateAuto.IsChecked == true);
+
+    private void UpdateClicked(object sender, RoutedEventArgs e)
+    {
+        if (updates.Next != null) updates.CancelPending();
+        else if (updates.Status == "update_manual")
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LinkRelease.Releases) { UseShellExecute = true }); }
+            catch (Win32Exception) { ShowErrorKey("update_failed"); }
+        }
+        else updates.Check(false);
     }
 
     private string L(string key) => localizer[key];
@@ -381,6 +410,7 @@ public partial class MainWindow : Window
         var language = (string)item.Tag;
         localizer = new Localizer(language);
         App.SetLanguageResources(localizer);
+        RenderUpdate();
         UpdateWorkspaceHeading();
         foreach (var row in peers) row.Update(row.Data, localizer, true);
         foreach (var row in displays) row.Update(row.Data, localizer, true);
@@ -427,6 +457,7 @@ public partial class MainWindow : Window
         finally
         {
             closed = true;
+            updates.Finish();
             cancellation.Dispose();
             Close();
             Application.Current.Shutdown();

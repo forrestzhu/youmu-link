@@ -35,3 +35,5 @@ Find your computer on the same network, enter a four-digit pairing code and reco
 [Report a bug](https://github.com/forrestzhu/youmu-link/issues) · [Development guide](docs/engineering/DEVELOPMENT.md) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Original code: [Apache-2.0](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md).
+
+The 0.2.0 candidate checks GitHub for signed updates by default. Turn this off in the app or cancel a pending update before quitting. The published 0.1.0 preview requires a manual upgrade. See [update details](docs/engineering/DISTRIBUTION.md#desktop-update-channel-020-candidate).

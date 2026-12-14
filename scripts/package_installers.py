@@ -113,6 +113,16 @@ def smoke_windows(installer, payload, temporary):
             verify_payload(payload, installed)
             verify_windows_install_state(installed, present=True, desktop_icon=desktop_icon)
             run([str(installed / "YM_Link.exe"), "--smoke-test"], timeout=30)
+            # Reinstall over an existing copy with the automatic update flags.
+            with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(3)"]) as previous:
+                run([str(installer), "/SP-", "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+                     "/NOCLOSEAPPLICATIONS", "/CURRENTUSER", f"/DIR={installed}",
+                     f"/YMUPDATEPID={previous.pid}"], timeout=120)
+                if previous.poll() is None:
+                    raise ValueError("updater did not wait for the previous process to close")
+            verify_payload(payload, installed)
+            verify_windows_install_state(installed, present=True, desktop_icon=desktop_icon)
+            run([str(installed / "YM_Link.exe"), "--smoke-test"], timeout=30)
         finally:
             uninstaller = installed / "unins000.exe"
             if uninstaller.is_file():
@@ -158,6 +168,17 @@ def build_macos(archive, payload, temporary, *, smoke_test=False):
     # Adding resources changes the code seal; re-sign this preview with an ad-hoc identity.
     run(["codesign", "--force", "--sign", "-", str(app)])
     run(["codesign", "--verify", "--strict", str(app)])
+    # The updater installs the app inside the ZIP. Ship the same sealed app
+    # with its notices in both containers, before adding DMG-only shortcuts.
+    staged = temporary / "sealed.zip"
+    with zipfile.ZipFile(staged, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
+        for path in sorted(payload.rglob("*")):
+            if path.is_symlink():
+                raise ValueError("unexpected symlink in update archive")
+            if path.is_file():
+                zipped.write(path, archive.stem + "/" + path.relative_to(payload).as_posix())
+    staged.replace(archive)
+    write_checksum(archive)
     (payload / "Applications").symlink_to("/Applications", target_is_directory=True)
     (payload / "INSTALL.txt").write_text(
         "YM_Link Development Preview\n\n"

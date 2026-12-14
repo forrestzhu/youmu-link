@@ -1,6 +1,8 @@
 # 当前进度
 
-更新：2026-11-01。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+更新：2026-12-14。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+
+[YML-036 桌面 0.2.0](tasks/YML-036-desktop-020.md) verifying。候选接入签名更新检查、退出安装和双平台加密读基准。完成两轮独立审查，本机检查通过，原生 CI 和设备兼容性验证中。尚未发布。
 
 [YML-034 托盘菜单重设计](tasks/YML-034-tray-menu-redesign.md) 原生实现完成（verifying，待用户实际托盘自验 + 三平台 CI）：用户确认 demo 后按 klip Fluent shell 规格实现 Windows 自绘 WPF 弹窗（状态头 / 打开 / 退出，深浅跟随系统、高对比度降级、键盘导航、托盘锚点上方定位）与 macOS NSStatusItem 同语义菜单（不改关窗即退出生命周期）。四轮独立 subagent CR 共 21 项属实发现全部修复复核（含 DpiForMonitor 签名、NotifyIcon 锚点恒零、行模板缺 ContentPresenter、macOS 测试构造不可编译等 P1，及测量宽度、status_* 键漂移防护、负原点定位等加固），每轮均实跑/复核 Windows 测试套件；Windows 全部测试 PASS、Release 重构建通过、`harness verify` 除已安装版占 UDP 47610 的既有环境项外全绿；swift test 随 CI。混合 DPI 定位、长按右键 >350ms 重开边界与 fps/码率极端舍入差异如实记录，实际托盘交互按先例由用户自验。
 

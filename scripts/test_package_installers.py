@@ -105,6 +105,9 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual((legal / "licenses/example/LICENSE").read_bytes(), (self.payload / "licenses/example/LICENSE").read_bytes())
         self.assertEqual((legal / "BUILD-INFO.json").read_bytes(), (self.payload / "BUILD-INFO.json").read_bytes())
         self.assertIn(["codesign", "--force", "--sign", "-", str(self.payload / "YM_Link.app")], calls)
+        with zipfile.ZipFile(self.archive) as zipped:
+            name = self.archive.stem + "/YM_Link.app/Contents/Resources/legal/licenses/example/LICENSE"
+            self.assertEqual(zipped.read(name), (legal / "licenses/example/LICENSE").read_bytes())
         self.assertFalse(self.archive.with_suffix(".dmg.sha256").exists())
 
 

@@ -40,3 +40,33 @@ Name: "{userdesktop}\YM_Link"; Filename: "{app}\YM_Link.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\YM_Link.exe"; Description: "{cm:LaunchProgram,YM_Link}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function OpenUpdatingProcess(Access: LongWord; Inherit: Integer; Pid: LongWord): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForUpdatingProcess(Handle: THandle; Timeout: LongWord): LongWord;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseUpdatingProcess(Handle: THandle): Integer;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function InitializeSetup(): Boolean;
+var
+  Pid: Integer;
+  Handle: THandle;
+  LastError: Integer;
+begin
+  Result := True;
+  Pid := StrToIntDef(ExpandConstant('{param:YMUPDATEPID|0}'), 0);
+  if Pid <= 0 then Exit;
+  Handle := OpenUpdatingProcess($00100000, 0, Pid);  { SYNCHRONIZE }
+  if Handle = 0 then begin
+    LastError := DLLGetLastError;
+    Result := LastError = 87;  { ERROR_INVALID_PARAMETER: PID is gone }
+    Exit;
+  end;
+  try
+    Result := WaitForUpdatingProcess(Handle, 30000) = 0;
+  finally
+    CloseUpdatingProcess(Handle);
+  end;
+end;

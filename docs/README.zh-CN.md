@@ -23,3 +23,5 @@ YM_Link 是 Youmu VR Player（游目）的 Windows / macOS 桌面伴侣，与 Me
 当前为**开发预览**：Windows x64、Apple Silicon Mac（目标 macOS 14+），尚未正式签名 / 公证。Intel Mac、Windows ARM64 与旧版目标系统未完成兼容性验收；外部媒体来源适用游目的使用权益要求。实际构建与安装说明见[下载指南](engineering/DISTRIBUTION.md)；Quest 影片播放仍需进一步硬件验证，实测边界见 [STATUS](STATUS.md)。
 
 [反馈问题](https://github.com/forrestzhu/youmu-link/issues) · [开发指南](engineering/DEVELOPMENT.md) · [文档索引](README.md) · [Apache-2.0](../LICENSE) · [第三方许可](../THIRD_PARTY_NOTICES.md)
+
+0.2.0 候选版默认从 GitHub 检查更新。可在应用中关闭自动更新，或在退出前取消待安装的更新。已发布的 0.1.0 需要手动升级一次。[更新说明](engineering/DISTRIBUTION.md#desktop-update-channel-020-candidate)

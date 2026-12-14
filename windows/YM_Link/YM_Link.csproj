@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Version>0.2.0</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -18,6 +19,7 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <EmbeddedResource Include="Resources/*.json" />
+    <EmbeddedResource Include="../../macos/Sources/YM_Link/Resources/update-public.pem" LogicalName="YM_Link.update-public.pem" />
     <EmbeddedResource Include="../../assets/app-icon/YM_Link.ico" LogicalName="YM_Link.TrayIcon.ico" />
     <Resource Include="../../assets/app-icon/ym-link-1024.png" Link="Resources/ym-link.png" />
   </ItemGroup>

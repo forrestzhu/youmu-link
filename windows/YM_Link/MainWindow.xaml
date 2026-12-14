@@ -81,7 +81,14 @@
           <ComboBox x:Name="LanguageChoice" SelectionChanged="LanguageChanged" AutomationProperties.Name="{DynamicResource language}">
             <ComboBoxItem Tag="system" Content="{DynamicResource system_language}" /><ComboBoxItem Tag="en" Content="{DynamicResource language_english}" /><ComboBoxItem Tag="zh-Hans" Content="{DynamicResource language_chinese}" />
           </ComboBox>
-          <TextBlock Text="{DynamicResource local_private}" Style="{StaticResource Secondary}" Margin="0,14,0,0" />
+          <CheckBox x:Name="UpdateAuto" Click="UpdateToggled" Content="{DynamicResource update_auto}"
+                    ToolTip="{DynamicResource update_hint}" Margin="0,14,0,8" Foreground="{DynamicResource TextInk}"/>
+          <DockPanel>
+            <TextBlock x:Name="UpdateVersion" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+            <Button x:Name="UpdateButton" Style="{StaticResource QuietButton}" Click="UpdateClicked"
+                    FontSize="12" Margin="6,0,0,0" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <TextBlock x:Name="UpdateStatus" Style="{StaticResource Secondary}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
       </Grid>
     </Border>

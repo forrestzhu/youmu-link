@@ -60,3 +60,27 @@ Use Windows `--smoke-test` on a disposable test account or CI runner: it install
 - [Inno Setup non-administrative installation](https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm)
 - [Inno Setup installer options](https://jrsoftware.org/ishelp/topic_setupcmdline.htm) and [uninstaller options](https://jrsoftware.org/ishelp/topic_uninstcmdline.htm)
 - [Apple disk image formats](https://support.apple.com/guide/disk-utility/dskutl11888/mac)
+
+## Desktop update channel (0.2.0 candidate)
+
+The first upgrade from 0.1.0 requires a manual install. The candidate checks GitHub for stable versions by default. Users can disable checks, trigger a check and update, or cancel a staged update. The check uses a fixed release URL. GitHub receives normal request metadata including IP address. No video, directory, identity or pairing data is sent. Offline use remains available.
+
+The apps download a signed manifest from the [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at `releases/latest/download/ym-link-update.json`. Only a strictly newer stable x.y.z is eligible. Each client derives its own fixed asset URL from the tag vX.Y.Z and revision. The envelope contains base64 payload bytes and a DER P-256 signature over those bytes using SHA-256. The trusted public key ships in both applications. The clients check the exact size and SHA-256 of the selected package before installation. This signature is independent of Windows Authenticode and Apple notarization. The current preview still lacks both.
+
+- Windows x64 requires a matching per-user installation. On exit it launches the verified [Inno installer](https://jrsoftware.org/ishelp/topic_setupcmdline.htm) without requesting a restart. Closing to the tray leaves the app running. Portable users receive a download link.
+- macOS arm64 uses the sealed app inside the ZIP. On exit the updater verifies the bundle and swaps it into the writable original location. Move the app off the DMG first. A failed check leaves the original in place. A new signing identity may require reauthorizing screen recording.
+- An interrupted download is retried on a later check. For manual recovery, install a verified package over the same location. Pairing and shares live outside the install directory.
+
+### Preparing a future release
+
+After review, collect both tested packages from the same revision with their original names in a clean directory. Verify the artifacts against trusted build checksums and metadata. Keep the private P-256 key outside the repository and CI, with a separate protected backup. Run on the signing machine:
+
+```sh
+python3 scripts/sign_update.py <package-directory> --revision <40-hex-commit> --key <private-key-path>
+```
+
+The tool checks the key against the embedded public key and creates a new file without uploading anything. A separately authorized stable release needs the exact signed packages and manifest together. Previews have no automatic delivery. Losing this key requires a manual client upgrade to establish a new trust anchor.
+
+### Encrypted file benchmark
+
+Run `python3 scripts/benchmark_link.py --output artifacts/link-performance.json` in a checkout containing the preview commit. Run on each native host with the same power policy and an idle machine. The report contains per-trial measurements, source digests and medians for both versions. Three trials each read a synthetic 16 MiB file and verify all bytes over encrypted loopback. Requests start at depth two, ramp up to four or sixteen, then perform 25 isolated 16 KiB reads. First-block sizes differ by version. This measures host file serving and response decoding. Wi-Fi throughput, video decode and display timing require separate headset runs.

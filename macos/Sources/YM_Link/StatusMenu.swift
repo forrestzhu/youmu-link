@@ -154,6 +154,6 @@ private extension NSAttributedString {
             string: title,
             attributes: [.foregroundColor: color, .font: NSFont.systemFont(ofSize: size)]
         ))
-        self.init(attributed: attributed)
+        self.init(attributedString: attributed)
     }
 }
