@@ -1,0 +1,270 @@
+{
+  "workflow": "https://github.com/forrestzhu/youmu-link/actions/runs/49238089487",
+  "candidate_revision": "73fb5481dbc257a4dba5de6db49dceb8a853c1e3",
+  "reports": {
+    "macos-ci": {
+      "os": "Darwin",
+      "arch": "arm64",
+      "baseline_revision": "62cf58ca4b0f79da7098b90fdb23c7760f3cbc55",
+      "probe_sha256": "43f33743e6da7394bad067f8268897eeacd802137aaf2fc0294c7128813d3c2b",
+      "baseline": {
+        "source_sha256": "ce181d6e748c9df93ca84bae247be58a3a32b5e6b60bba4566fa0b946959bf68",
+        "trials": [
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 5.0035419999999995,
+            "mib_s": 12.171750622169874,
+            "seek_p50_ms": 1.43925,
+            "seek_p95_ms": 3.1267080000000003
+          },
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 2.545708,
+            "mib_s": 11.62955470546967,
+            "seek_p50_ms": 1.425084,
+            "seek_p95_ms": 3.120792
+          },
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 2.324875,
+            "mib_s": 12.283114268468575,
+            "seek_p50_ms": 1.727875,
+            "seek_p95_ms": 3.325458
+          }
+        ],
+        "median": {
+          "block": 16384,
+          "bytes": 16777216,
+          "depth": 4,
+          "first_ms": 2.545708,
+          "mib_s": 12.171750622169874,
+          "seek_p50_ms": 1.43925,
+          "seek_p95_ms": 3.1267080000000003
+        }
+      },
+      "candidate": {
+        "source_sha256": "f56f832ee9f0e1ad36f0c6aac4068424b9aeab3ea451c0eb66643a87cdaec1af",
+        "trials": [
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 8.182125000000001,
+            "mib_s": 11.646626075753264,
+            "seek_p50_ms": 2.033,
+            "seek_p95_ms": 2.827042
+          },
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 8.203167,
+            "mib_s": 11.606139493430371,
+            "seek_p50_ms": 1.845292,
+            "seek_p95_ms": 3.127166
+          },
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 4.968083,
+            "mib_s": 10.871259546026678,
+            "seek_p50_ms": 1.421875,
+            "seek_p95_ms": 2.470792
+          }
+        ],
+        "median": {
+          "block": 32512,
+          "bytes": 16777216,
+          "depth": 16,
+          "first_ms": 8.182125000000001,
+          "mib_s": 11.606139493430371,
+          "seek_p50_ms": 1.845292,
+          "seek_p95_ms": 2.827042
+        }
+      }
+    },
+    "windows-ci": {
+      "os": "Windows",
+      "arch": "AMD64",
+      "baseline_revision": "62cf58ca4b0f79da7098b90fdb23c7760f3cbc55",
+      "probe_sha256": "43f33743e6da7394bad067f8268897eeacd802137aaf2fc0294c7128813d3c2b",
+      "baseline": {
+        "source_sha256": "ce181d6e748c9df93ca84bae247be58a3a32b5e6b60bba4566fa0b946959bf68",
+        "trials": [
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 4.7057,
+            "mib_s": 9.309551308719268,
+            "seek_p50_ms": 1.9514999999999998,
+            "seek_p95_ms": 2.2367
+          },
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 3.8455,
+            "mib_s": 10.253763339425136,
+            "seek_p50_ms": 1.9706,
+            "seek_p95_ms": 2.2345
+          },
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 3.7030000000000003,
+            "mib_s": 10.420748126349487,
+            "seek_p50_ms": 1.9374,
+            "seek_p95_ms": 2.124
+          }
+        ],
+        "median": {
+          "block": 16384,
+          "bytes": 16777216,
+          "depth": 4,
+          "first_ms": 3.8455,
+          "mib_s": 10.253763339425136,
+          "seek_p50_ms": 1.9514999999999998,
+          "seek_p95_ms": 2.2345
+        }
+      },
+      "candidate": {
+        "source_sha256": "f56f832ee9f0e1ad36f0c6aac4068424b9aeab3ea451c0eb66643a87cdaec1af",
+        "trials": [
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 8.530899999999999,
+            "mib_s": 9.225415119175354,
+            "seek_p50_ms": 2.1091,
+            "seek_p95_ms": 2.2632
+          },
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 7.5999,
+            "mib_s": 9.548099206182966,
+            "seek_p50_ms": 1.9846,
+            "seek_p95_ms": 2.1511
+          },
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 7.3557,
+            "mib_s": 10.148387823938917,
+            "seek_p50_ms": 1.9134,
+            "seek_p95_ms": 2.2805999999999997
+          }
+        ],
+        "median": {
+          "block": 32512,
+          "bytes": 16777216,
+          "depth": 16,
+          "first_ms": 7.5999,
+          "mib_s": 9.548099206182966,
+          "seek_p50_ms": 1.9846,
+          "seek_p95_ms": 2.2632
+        }
+      }
+    },
+    "macos-local": {
+      "os": "Darwin",
+      "arch": "arm64",
+      "baseline_revision": "62cf58ca4b0f79da7098b90fdb23c7760f3cbc55",
+      "probe_sha256": "43f33743e6da7394bad067f8268897eeacd802137aaf2fc0294c7128813d3c2b",
+      "baseline": {
+        "source_sha256": "ce181d6e748c9df93ca84bae247be58a3a32b5e6b60bba4566fa0b946959bf68",
+        "trials": [
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 1.753541,
+            "mib_s": 27.47451470455345,
+            "seek_p50_ms": 0.848291,
+            "seek_p95_ms": 0.8657079999999999
+          },
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 1.395459,
+            "mib_s": 27.54261951398896,
+            "seek_p50_ms": 0.855375,
+            "seek_p95_ms": 0.875125
+          },
+          {
+            "block": 16384,
+            "bytes": 16777216,
+            "depth": 4,
+            "first_ms": 1.468,
+            "mib_s": 27.435038227656477,
+            "seek_p50_ms": 0.863541,
+            "seek_p95_ms": 0.908333
+          }
+        ],
+        "median": {
+          "block": 16384,
+          "bytes": 16777216,
+          "depth": 4,
+          "first_ms": 1.468,
+          "mib_s": 27.47451470455345,
+          "seek_p50_ms": 0.855375,
+          "seek_p95_ms": 0.875125
+        }
+      },
+      "candidate": {
+        "source_sha256": "f56f832ee9f0e1ad36f0c6aac4068424b9aeab3ea451c0eb66643a87cdaec1af",
+        "trials": [
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 3.06675,
+            "mib_s": 26.952961381837362,
+            "seek_p50_ms": 0.824375,
+            "seek_p95_ms": 0.903875
+          },
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 2.781583,
+            "mib_s": 27.08572229051257,
+            "seek_p50_ms": 0.827708,
+            "seek_p95_ms": 0.8690829999999999
+          },
+          {
+            "block": 32512,
+            "bytes": 16777216,
+            "depth": 16,
+            "first_ms": 2.71,
+            "mib_s": 27.270375977525802,
+            "seek_p50_ms": 0.834625,
+            "seek_p95_ms": 0.872834
+          }
+        ],
+        "median": {
+          "block": 32512,
+          "bytes": 16777216,
+          "depth": 16,
+          "first_ms": 2.781583,
+          "mib_s": 27.08572229051257,
+          "seek_p50_ms": 0.827708,
+          "seek_p95_ms": 0.872834
+        }
+      }
+    }
+  }
+}
