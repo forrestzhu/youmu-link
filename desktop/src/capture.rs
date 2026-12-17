@@ -684,15 +684,21 @@ mod platform {
             let Ok(pts) = i64::try_from(pts_us) else {
                 return;
             };
-            if self.key_due.is_none_or(|due| now >= due) {
-                self.context.need_keyframe.store(true, Ordering::SeqCst);
+            // A scheduled keyframe helps late joiners. It must not put the output
+            // in loss recovery and suppress valid delta frames still in flight.
+            let periodic_keyframe = self.key_due.is_none_or(|due| now >= due);
+            if periodic_keyframe {
                 self.key_due = Some(now + Duration::from_secs(1));
             }
             self.last_submit = Some((now, pts_us));
-            self.encode(frame.image.as_ptr(), CMTime::new(pts, 1_000_000));
+            self.encode(
+                frame.image.as_ptr(),
+                CMTime::new(pts, 1_000_000),
+                periodic_keyframe,
+            );
         }
 
-        fn encode(&mut self, image: *mut c_void, pts: CMTime) {
+        fn encode(&mut self, image: *mut c_void, pts: CMTime, periodic_keyframe: bool) {
             let output = &self.context;
             if self.session.is_null()
                 || !output.running.load(Ordering::SeqCst)
@@ -706,7 +712,7 @@ mod platform {
                 output.need_keyframe.store(true, Ordering::SeqCst);
                 return;
             }
-            let force = if output.need_keyframe.load(Ordering::SeqCst) {
+            let force = if periodic_keyframe || output.need_keyframe.load(Ordering::SeqCst) {
                 match dictionary(&[unsafe {
                     (kVTEncodeFrameOptionKey_ForceKeyFrame, kCFBooleanTrue)
                 }]) {
@@ -1237,6 +1243,15 @@ mod platform {
             let now = Instant::now();
             let image = unsafe { CVPixelBuffer::from_raw_borrowed(pixel) }.unwrap();
             encoder.submit_image(image.clone(), 0, now);
+            // Simulate an established stream, then queue a delta frame just before
+            // the periodic keyframe while the hardware is still encoding it.
+            tokio::time::timeout(Duration::from_secs(5), async {
+                while output.need_keyframe.load(Ordering::SeqCst) {
+                    tokio::time::sleep(Duration::from_millis(1)).await;
+                }
+            })
+            .await
+            .expect("first keyframe was not delivered");
             encoder.refresh_idle(now + Duration::from_millis(40));
             assert_eq!(output.video_attempts.load(Ordering::Relaxed), 1);
             encoder.refresh_idle(now + Duration::from_millis(100));

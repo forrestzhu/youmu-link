@@ -47,7 +47,7 @@
 "start_mirror" = "Start mirroring";
 "stop_mirror" = "Stop mirroring";
 "mirror_live_hint" = "Sharing the selected screen.";
-"mirror_start_hint" = "macOS requests Screen Recording access on first use.";
+"mirror_start_hint" = "Only the selected display will be shared.";
 "screen_permission" = "Allow screen recording, then select Start mirroring to share your screen.";
 "request_screen_permission" = "Request Screen Recording";
 "open_settings" = "Open System Settings";
