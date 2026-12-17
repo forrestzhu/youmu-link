@@ -64,4 +64,4 @@ Tests: desktop::runtime::tests、desktop/tests/native_backend、core/tests/files
 
 ## Next
 
-待实际 Windows 与头显同网验收、真实大文件测速与下一版本端到端升级演练。保持候选，不发布。
+待实际 Windows 与头显同网验收、真实大文件测速与下一版本端到端升级演练。本任务的候选验证早于发布。后续发布及签名回读见 [YML-038](archive/YML-038-release-020.md)。

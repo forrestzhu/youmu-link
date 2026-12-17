@@ -4,6 +4,8 @@ YM_Link currently targets **Windows x64** and **macOS on Apple Silicon**. The bu
 
 ## Downloads
 
+[YM_Link 0.2.0](https://github.com/forrestzhu/youmu-link/releases/tag/v0.2.0) includes installers, ZIP archives, SHA-256 checksums and a signed update manifest. [Build and publication record](../tasks/archive/YML-038-release-020.md).
+
 Use the [download page](https://youmu.forrestzhu.com/ym-link/#download) for the latest published installers. Upgrading from 0.1.0 requires a manual install. Choose the EXE for Windows x64 or the DMG for an Apple silicon Mac.
 
 ### Previous preview
