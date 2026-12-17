@@ -1,10 +1,10 @@
-; Unsigned, per-user development preview; compiler supplied by the Windows runner.
+; Unsigned, per-user installer; compiler supplied by the Windows runner.
 ; PayloadDir contains only files admitted by package_build.py.
 [Setup]
 AppId=Youmu.YM_Link.Preview.x64
 AppName=YM_Link
 AppVersion={#AppVersion}
-AppVerName=YM_Link {#AppVersion} Development Preview ({#Revision})
+AppVerName=YM_Link {#AppVersion}
 AppPublisher=Youmu
 AppPublisherURL=https://youmu.forrestzhu.com/
 AppSupportURL=https://github.com/forrestzhu/youmu-link/issues

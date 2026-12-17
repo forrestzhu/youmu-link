@@ -1,4 +1,4 @@
-"""Build unsigned Windows x64 EXE or ad-hoc signed macOS arm64 DMG previews.
+"""Build unsigned Windows x64 EXE or ad-hoc signed macOS arm64 DMG packages.
 
 Uses exactly the payload validated by package_build.py, and also retains its ZIP.
 Windows --smoke-test performs a per-user install/uninstall; use a disposable CI host.
@@ -165,7 +165,7 @@ def build_macos(archive, payload, temporary, *, smoke_test=False):
     for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "BUILD-INFO.json"):
         shutil.copy2(payload / name, legal / name)
     shutil.copytree(payload / "licenses", legal / "licenses")
-    # Adding resources changes the code seal; re-sign this preview with an ad-hoc identity.
+    # Adding resources changes the code seal; re-sign the app with an ad-hoc identity.
     run(["codesign", "--force", "--sign", "-", str(app)])
     run(["codesign", "--verify", "--strict", str(app)])
     # The updater installs the app inside the ZIP. Ship the same sealed app
@@ -180,17 +180,19 @@ def build_macos(archive, payload, temporary, *, smoke_test=False):
     staged.replace(archive)
     write_checksum(archive)
     (payload / "Applications").symlink_to("/Applications", target_is_directory=True)
+    version = json.loads((payload / "BUILD-INFO.json").read_text(encoding="utf-8"))["version"]
+    label = f"YM_Link {version}"
     (payload / "INSTALL.txt").write_text(
-        "YM_Link Development Preview\n\n"
+        f"{label}\n\n"
         "Drag YM_Link.app to Applications, then eject this disk image.\n"
         "Requires Apple Silicon; build target macOS 14 or later.\n"
-        "This development preview is ad-hoc signed and is not notarized.\n"
+        "This app is ad-hoc signed and is not notarized.\n"
         "macOS may block it. Only open it if you trust its source.\n"
         "Third-party licenses are included inside the app in Contents/Resources/legal.\n",
         encoding="utf-8", newline="\n",
     )
     image = temporary / (archive.stem + ".dmg")
-    run(["hdiutil", "create", "-volname", "YM_Link Preview", "-srcfolder", str(payload),
+    run(["hdiutil", "create", "-volname", label, "-srcfolder", str(payload),
          "-fs", "HFS+", "-format", "UDZO", str(image)])
     run(["hdiutil", "verify", str(image)])
     mount = temporary / "Mounted Image"

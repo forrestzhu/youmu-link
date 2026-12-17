@@ -1,20 +1,24 @@
-# Development preview downloads and packaging
+# Desktop downloads and packaging
 
 YM_Link currently targets **Windows x64** and **macOS on Apple Silicon**. The build target is Windows 10 1903+ / macOS 14+; the systems actually tested, and outstanding device acceptance, are recorded in [STATUS](../STATUS.md). Intel Macs and Windows ARM64 do not have a package in this pipeline.
 
-## Public preview
+## Downloads
+
+Use the [download page](https://youmu.forrestzhu.com/ym-link/#download) for the latest published installers. Upgrading from 0.1.0 requires a manual install. Choose the EXE for Windows x64 or the DMG for an Apple silicon Mac.
+
+### Previous preview
 
 The manually published [development preview v0.1.0-preview.20261030.1](https://github.com/forrestzhu/youmu-link/releases/tag/v0.1.0-preview.20261030.1) provides Windows x64 EXE / ZIP and macOS arm64 DMG / ZIP downloads without a GitHub login, with a `.sha256` file beside each download. These are the exact tested CI outputs from source `62cf58ca4b0f79da7098b90fdb23c7760f3cbc55`.
 
 A compatible Youmu headset build must include YM_Link application protocol v4 and four-digit pairing. Compatibility with the currently published Meta Store build has not been verified.
 
-Future previews are published manually after verification. Successful main builds do not automatically create or update a public Release.
+Releases are published manually after verification. Successful main builds do not automatically create or update a public Release.
 
 ## CI outputs
 
 [Repository checks](../../.github/workflows/repository-checks.yml) run on pushes to `main`, pull requests, and manual dispatch. Linux runs the repository and Rust gates. Each native runner builds the application, collects exact dependency licenses, and creates:
 
-| Platform | Installable preview | Portable / archive copy |
+| Platform | Installer | Portable / archive copy |
 | --- | --- | --- |
 | Windows x64 | `YM_Link-{version}-windows-x64-{sha12}-setup.exe` | `YM_Link-{version}-windows-x64-{sha12}.zip` |
 | macOS arm64 | `YM_Link-{version}-macos-arm64-{sha12}.dmg` | `YM_Link-{version}-macos-arm64-{sha12}.zip` |
@@ -25,13 +29,13 @@ Windows uses the Inno Setup 6 compiler supplied by the runner and installs to th
 
 The macOS DMG is a compressed, read-only disk image with an Applications shortcut. Drag `YM_Link.app` into Applications, then eject the image. Packaging verifies the image, mounts it read-only, checks its app payload and legal metadata, and verifies the signature. CI also copies the app out of the mounted image and checks localized resources in the relocated app before detaching it.
 
-**These are unsigned development previews.** The Windows EXE is not Authenticode signed. The macOS app is ad-hoc signed, and neither the app nor DMG is notarized. Windows SmartScreen or macOS Gatekeeper may warn or block launch; producing an installer does not establish signing, notarization, OS compatibility, or real Quest playback acceptance.
+**Platform signatures.** The Windows EXE is not Authenticode signed. The macOS app is ad-hoc signed, and neither the app nor DMG is notarized. Windows SmartScreen or macOS Gatekeeper may warn or block launch; producing an installer does not establish signing, notarization, OS compatibility, or real Quest playback acceptance.
 
 ## Availability
 
 Successful main push / manual main runs upload their artifacts for **7 days**. Download them from a successful run under [Actions](https://github.com/forrestzhu/youmu-link/actions/workflows/repository-checks.yml). GitHub Actions artifact downloads require signing in to GitHub. Pull requests verify packages but do not upload them.
 
-The workflow has read-only repository permissions and does **not** create tags, GitHub Releases, or public download assets. Public previews are a separate manual maintainer action; the first preview above was explicitly authorized on 2026-10-30. The website links only to assets whose publication and anonymous download access have been verified.
+The workflow has read-only repository permissions and does **not** create tags, GitHub Releases, or public download assets. Publishing a release is a separate manual maintainer action; the first preview above was explicitly authorized on 2026-10-30. The website links only to assets whose publication and anonymous download access have been verified.
 
 ## Build locally
 
@@ -61,11 +65,11 @@ Use Windows `--smoke-test` on a disposable test account or CI runner: it install
 - [Inno Setup installer options](https://jrsoftware.org/ishelp/topic_setupcmdline.htm) and [uninstaller options](https://jrsoftware.org/ishelp/topic_uninstcmdline.htm)
 - [Apple disk image formats](https://support.apple.com/guide/disk-utility/dskutl11888/mac)
 
-## Desktop update channel (0.2.0 candidate)
+## Desktop update channel (0.2.0)
 
-The first upgrade from 0.1.0 requires a manual install. The candidate checks GitHub for stable versions by default. Users can disable checks, trigger a check and update, or cancel a staged update. The check uses a fixed release URL. GitHub receives normal request metadata including IP address. No video, directory, identity or pairing data is sent. Offline use remains available.
+The first upgrade from 0.1.0 requires a manual install. YM_Link 0.2.0 checks GitHub for stable versions by default. Users can disable checks, trigger a check and update, or cancel a staged update. The check uses a fixed release URL. GitHub receives normal request metadata including IP address. No video, directory, identity or pairing data is sent. Offline use remains available.
 
-The apps download a signed manifest from the [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at `releases/latest/download/ym-link-update.json`. Only a strictly newer stable x.y.z is eligible. Each client derives its own fixed asset URL from the tag vX.Y.Z and revision. The envelope contains base64 payload bytes and a DER P-256 signature over those bytes using SHA-256. The trusted public key ships in both applications. The clients check the exact size and SHA-256 of the selected package before installation. This signature is independent of Windows Authenticode and Apple notarization. The current preview still lacks both.
+The apps download a signed manifest from the [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at `releases/latest/download/ym-link-update.json`. Only a strictly newer stable x.y.z is eligible. Each client derives its own fixed asset URL from the tag vX.Y.Z and revision. The envelope contains base64 payload bytes and a DER P-256 signature over those bytes using SHA-256. The trusted public key ships in both applications. The clients check the exact size and SHA-256 of the selected package before installation. This signature is independent of Windows Authenticode and Apple notarization. The 0.2.0 packages lack both.
 
 - Windows x64 requires a matching per-user installation. On exit it launches the verified [Inno installer](https://jrsoftware.org/ishelp/topic_setupcmdline.htm) without requesting a restart. Closing to the tray leaves the app running. Portable users receive a download link.
 - macOS arm64 uses the sealed app inside the ZIP. On exit the updater verifies the bundle and swaps it into the writable original location. Move the app off the DMG first. A failed check leaves the original in place. A new signing identity may require reauthorizing screen recording.

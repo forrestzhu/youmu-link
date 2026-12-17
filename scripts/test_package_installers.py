@@ -34,6 +34,11 @@ class InstallerTests(unittest.TestCase):
         path.write_text(data, encoding="utf-8")
         return path
 
+    def test_installer_title_uses_version_without_changing_upgrade_identity(self):
+        source = (installers.ROOT / "scripts/installer_windows.iss").read_text(encoding="utf-8").splitlines()
+        self.assertIn("AppId=Youmu.YM_Link.Preview.x64", source)
+        self.assertIn("AppVerName=YM_Link {#AppVersion}", source)
+
     def test_installed_payload_corruption_is_detected(self):
         import shutil
         installed = self.root / "installed"
@@ -101,6 +106,12 @@ class InstallerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "corrupt mounted payload"):
                 installers.build_macos(self.archive, self.payload, self.root, smoke_test=True)
         self.assertIn(["hdiutil", "detach", str(mounted)], calls)
+        create = next(cmd for cmd in calls if cmd[:2] == ["hdiutil", "create"])
+        self.assertEqual(create[create.index("-volname") + 1], "YM_Link 0.1.0")
+        instructions = (self.payload / "INSTALL.txt").read_text(encoding="utf-8")
+        self.assertTrue(instructions.startswith("YM_Link 0.1.0\n"))
+        self.assertNotIn("preview", instructions.lower())
+        self.assertIn("not notarized", instructions)
         legal = self.payload / "YM_Link.app/Contents/Resources/legal"
         self.assertEqual((legal / "licenses/example/LICENSE").read_bytes(), (self.payload / "licenses/example/LICENSE").read_bytes())
         self.assertEqual((legal / "BUILD-INFO.json").read_bytes(), (self.payload / "BUILD-INFO.json").read_bytes())

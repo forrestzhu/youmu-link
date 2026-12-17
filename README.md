@@ -6,7 +6,7 @@
 
 The Windows and macOS desktop companion for **Youmu VR Player** on Meta Quest 3 and 3S. Bring your computer's videos into your headset over your local network.
 
-[**Download preview**](https://youmu.forrestzhu.com/ym-link/#download) · [Setup](docs/engineering/DISTRIBUTION.md) · [简体中文](docs/README.zh-CN.md) · [Youmu VR Player](https://youmu.forrestzhu.com/en/)
+[**Download YM_Link**](https://youmu.forrestzhu.com/ym-link/#download) · [Setup](docs/engineering/DISTRIBUTION.md) · [简体中文](docs/README.zh-CN.md) · [Youmu VR Player](https://youmu.forrestzhu.com/en/)
 
 ![YM_Link connects Windows or macOS to Youmu on Quest 3 / 3S over an encrypted local network. Pair with four digits, share selected folders, and browse, stream or transfer videos without a cloud relay. Screen mirroring is experimental.](docs/assets/ym-link-overview-v2.png)
 
@@ -28,7 +28,7 @@ Find your computer on the same network, enter a four-digit pairing code and reco
 2. Connect both devices to the same local network, open **YM_Link** in Youmu and pair with the four-digit code.
 3. Add a shared folder on your computer, then browse it in your headset.
 
-**Development preview.** Current desktop builds target Windows x64 and Apple Silicon Macs (macOS 14+). Builds are unsigned / not notarized. Intel Mac, Windows ARM64 and older target OS versions have not been validated. Use the [download guide](docs/engineering/DISTRIBUTION.md) for current builds and installation notes. See [validation status](docs/STATUS.md) for tested behavior; Quest video playback also needs further hardware validation. Youmu's access requirements apply to external media sources.
+**Compatibility.** Current desktop builds target Windows x64 and Apple Silicon Macs (macOS 14+). Builds are unsigned / not notarized. Intel Mac, Windows ARM64 and older target OS versions have not been validated. Use the [download guide](docs/engineering/DISTRIBUTION.md) for current builds and installation notes. See [validation status](docs/STATUS.md) for tested behavior; Quest video playback also needs further hardware validation. Youmu's access requirements apply to external media sources.
 
 ---
 
@@ -36,4 +36,4 @@ Find your computer on the same network, enter a four-digit pairing code and reco
 
 Original code: [Apache-2.0](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-The 0.2.0 candidate checks GitHub for signed updates by default. Turn this off in the app or cancel a pending update before quitting. The published 0.1.0 preview requires a manual upgrade. See [update details](docs/engineering/DISTRIBUTION.md#desktop-update-channel-020-candidate).
+YM_Link 0.2.0 checks GitHub for signed updates by default. Turn this off in the app or cancel a pending update before quitting. The published 0.1.0 preview requires a manual upgrade. See [update details](docs/engineering/DISTRIBUTION.md#desktop-update-channel-020).

@@ -6,7 +6,7 @@
 
 YM_Link 是 Youmu VR Player（游目）的 Windows / macOS 桌面伴侣，与 Meta Quest 3 / 3S 通过局域网连接。
 
-[**下载开发预览**](https://youmu.forrestzhu.com/zh/ym-link/#download) · [安装说明](engineering/DISTRIBUTION.md) · [English](../README.md) · [游目官网](https://youmu.forrestzhu.com/)
+[**下载 YM_Link**](https://youmu.forrestzhu.com/zh/ym-link/#download) · [安装说明](engineering/DISTRIBUTION.md) · [English](../README.md) · [游目官网](https://youmu.forrestzhu.com/)
 
 ![Windows / macOS 与 Quest 3 / 3S 上的游目通过加密局域网连接，四位配对，无云端中继；只共享所选目录，在头显浏览、播放或传输影片。屏幕镜像仍为实验功能。](assets/ym-link-overview-v2.png)
 
@@ -20,8 +20,8 @@ YM_Link 是 Youmu VR Player（游目）的 Windows / macOS 桌面伴侣，与 Me
 
 头显需使用支持 YM_Link 协议 v4 的游目构建；当前 Meta 商店版本的兼容性尚未验证。
 
-当前为**开发预览**：Windows x64、Apple Silicon Mac（目标 macOS 14+），尚未正式签名 / 公证。Intel Mac、Windows ARM64 与旧版目标系统未完成兼容性验收；外部媒体来源适用游目的使用权益要求。实际构建与安装说明见[下载指南](engineering/DISTRIBUTION.md)；Quest 影片播放仍需进一步硬件验证，实测边界见 [STATUS](STATUS.md)。
+支持 Windows x64 和 Apple 芯片 Mac（目标 macOS 14+）。Windows 版尚未做开发者签名，Mac 版采用临时签名且未公证。Intel Mac、Windows ARM64 与旧版目标系统未完成兼容性验收；外部媒体来源适用游目的使用权益要求。实际构建与安装说明见[下载指南](engineering/DISTRIBUTION.md)；Quest 影片播放仍需进一步硬件验证，实测边界见 [STATUS](STATUS.md)。
 
 [反馈问题](https://github.com/forrestzhu/youmu-link/issues) · [开发指南](engineering/DEVELOPMENT.md) · [文档索引](README.md) · [Apache-2.0](../LICENSE) · [第三方许可](../THIRD_PARTY_NOTICES.md)
 
-0.2.0 候选版默认从 GitHub 检查更新。可在应用中关闭自动更新，或在退出前取消待安装的更新。已发布的 0.1.0 需要手动升级一次。[更新说明](engineering/DISTRIBUTION.md#desktop-update-channel-020-candidate)
+0.2.0 默认从 GitHub 检查更新。可在应用中关闭自动更新，或在退出前取消待安装的更新。已发布的 0.1.0 需要手动升级一次。[更新说明](engineering/DISTRIBUTION.md#desktop-update-channel-020)
