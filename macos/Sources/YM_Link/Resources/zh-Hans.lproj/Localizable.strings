@@ -48,7 +48,8 @@
 "stop_mirror" = "停止镜像";
 "mirror_live_hint" = "正在共享所选屏幕。";
 "mirror_start_hint" = "首次使用时，macOS 会请求屏幕录制权限。";
-"screen_permission" = "屏幕录制权限由 macOS 管理。";
+"screen_permission" = "允许录屏后，仍需点击「开始镜像」才会共享画面。";
+"request_screen_permission" = "请求录屏权限";
 "open_settings" = "打开系统设置";
 "authorized_folders" = "已授权目录";
 "add_share" = "添加目录";

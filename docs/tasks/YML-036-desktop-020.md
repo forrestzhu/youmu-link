@@ -46,6 +46,22 @@ Tests: desktop::runtime::tests、desktop/tests/native_backend、core/tests/files
 
 两台 CI 的中位吞吐分别下降 6.9% 和 4.6%。这是共享执行器上的三轮加密回环观测，不能从这些数据声明播放提速。首块字节数不同，后续需单独固定首块长度并在物理网络测首帧与卡顿。
 
+### 2026-12-14 本机安装
+
+按用户要求在 Apple Silicon、macOS 26.3.1 上以候选分支 4bd0035 重新构建。相比 73fb548 只有记录变化。DMG 和 ZIP 均通过校验和核对与原生打包检查。DMG 的 SHA-256 为 `5b4d2755f0e84d21a0a91a7648b8e44a9a53bf21bae08daa4d818a727259f3ac`。从只读镜像复制到应用程序目录，校验包内容、签名、构建来源和中英文资源。系统确认 YM_Link 0.2.0（2）启动完成，主窗口 1060 × 720 可见。首次加载配对身份时系统弹出钥匙串访问确认。授权后核实已安装应用的连接和发现端口均在监听。Quest 3S Android 14（4183210024500610）游目 20261214.1553 在同一 Wi-Fi 通过 YoumuLinkDiscoveryDeviceTest，公告端口与当前进程一致，停止发现后重新进入也通过。本次未配对或播放。未发布制品。
+
+### 本机镜像与共享复核
+
+2026-12-14，关联游目 YM-490（合并后已重新编号）。macOS 26.3.1 的 tccd 对当前 bundle 的 ScreenCapture 预检明确报告旧签名要求不匹配，旧授权和本次临时签名分别绑定不同的 cdhash。见 [Apple 对指定要求的说明](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/)。用户同意后备份原应用，以本机 Apple Development 身份签署同一 0.2.0 候选副本，严格验证后交换安装并启动。本地化资源、启动窗口、TCP 监听和 UDP 正常。配对数据未重置。仅影响本机，未改 DMG、更新源或发布设置。后续本地验证安装应在最终打包步骤后保持相同签名要求。
+
+重启后本机进程实际打开 1 个共享根，同配置生产目录逻辑重复读取测试子目录均有 3 段影片和 3 份字幕。旧录屏授权仍未匹配新进程，待用户重新添加系统录屏授权。未确认实机镜像和本次头显会话的目录展示。
+
+用户手工移除并重新添加后仍匹配旧签名，已按 [Apple 的单项重置说明](https://developer.apple.com/documentation/xcode/resetting-access-to-protected-resources-in-macos) 对本机 app.youmu.link 执行单项 ScreenCapture 重置。随后验证两次预检不再报告旧签名失败，不能据此判断已授权。原有「开始镜像」在没有头显连接时禁用，旧的设置入口仅打开系统页面。
+
+已将本机客户端的录屏请求和真正开始镜像分开。用户可在连接前通过系统 [CGRequestScreenCaptureAccess](https://developer.apple.com/documentation/coregraphics/cgrequestscreencaptureaccess%28%29) 申请授权，拒绝后可进入系统设置，应用再次激活后只复核授权。未自动采集屏幕内容。macOS Swift release 测试 13 项通过，含不配对、不发镜像命令、重复授权与撤销。打包的开发候选已验证语言、签名和与上个开发签名一致的指定要求，保留法律材料。首次全量 verify 遇到本机客户端和模拟器的 UDP 端口占用。
+
+模拟器首轮释放端口后，退出本机 YM_Link，复跑 harness verify 全部通过。保留上一个本地包备份后安装同签名开发候选，已核对可执行文件、签名要求、本地化、窗口、TCP 与 UDP，已配置的一个共享根文件句柄有效。新进程录屏预检不再报旧签名错误，仍待用户点「请求录屏权限」并允许。此轮不上传制品。
+
 ## Next
 
 待实际 Windows 与头显同网验收、真实大文件测速与下一版本端到端升级演练。保持候选，不发布。

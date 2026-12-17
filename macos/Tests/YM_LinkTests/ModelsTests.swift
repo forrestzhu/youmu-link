@@ -4,6 +4,29 @@ import XCTest
 
 final class ModelsTests: XCTestCase {
     @MainActor
+    func testRecordingConsentIsIndependentOfPairingAndDoesNotStartMirroring() {
+        let model = DesktopModel(startBackend: false)
+        var requests = 0
+        model.refreshScreenConsent(check: { false })
+        XCTAssertEqual(model.screenConsent, .request)
+        model.requestScreenConsent(check: { false }, request: { requests += 1; return false })
+        XCTAssertEqual(model.screenConsent, .settings)
+        model.refreshScreenConsent(check: { false })
+        XCTAssertEqual(model.screenConsent, .settings)
+        model.refreshScreenConsent(check: { true })
+        XCTAssertEqual(model.screenConsent, .granted)
+        model.requestScreenConsent(check: { true }, request: { requests += 1; return false })
+        XCTAssertEqual(requests, 1)
+        model.refreshScreenConsent(check: { false })
+        XCTAssertEqual(model.screenConsent, .request)
+        model.requestScreenConsent(check: { false }, request: { true })
+        XCTAssertEqual(model.screenConsent, .granted)
+        XCTAssertFalse(model.isConnected)
+        XCTAssertFalse(model.isMirroring)
+        XCTAssertTrue(model.pendingActions.isEmpty)
+    }
+
+    @MainActor
     func testUnchangedSnapshotsDoNotPublishUIUpdates() {
         let model = DesktopModel(startBackend: false)
         var snapshots = 0

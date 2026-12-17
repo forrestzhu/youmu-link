@@ -1,8 +1,14 @@
 # 当前进度
 
-更新：2026-12-14。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+更新：2026-12-17。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
 
-[YML-036 桌面 0.2.0](tasks/YML-036-desktop-020.md) verifying。候选接入签名更新检查、退出安装和双平台加密读基准。两轮独立审查、两平台原生 CI、Mac 后端与 Quest 3S 互操作通过。CI 中位吞吐较旧版下降约 5% 到 7%。Windows 实机到头显和在线升级仍待验，尚未发布。
+[YML-038 0.2.0 发布](tasks/YML-038-release-020.md) verifying。录屏授权与静止画面变更已在本机复核，待核对同一 main 提交的双平台构建与发布资产。
+
+[YML-037 静态镜像](tasks/YML-037-mirror-idle.md) 本地 0.2.0 已以相同签名更新重启。合成像素硬编码、周期关键帧和 verify 通过，Mac 与 Quest 的实际画面待验，未发布。
+
+[YML-036 本机复核](tasks/YML-036-desktop-020.md#本机镜像与共享复核) 已安装固定开发签名的本机版，未连接头显时也可申请录屏，授权不启动分享。Swift 13 项和完整 verify 通过。已重置本应用旧录屏记录，实际新授权与镜像待用户确认，未发布。
+
+[YML-036 桌面 0.2.0](tasks/YML-036-desktop-020.md) verifying。候选接入签名更新检查、退出安装和双平台加密读基准。两轮独立审查、两平台原生 CI、Mac 后端与 Quest 3S 互操作通过。CI 中位吞吐较旧版下降约 5% 到 7%。4bd0035 在本机完成打包、安装与窗口启动，授权后 Quest 3S 首次发现和重新进入发现均通过。Windows 实机到头显和在线升级仍待验，尚未发布。
 
 [YML-034 托盘菜单重设计](tasks/YML-034-tray-menu-redesign.md) 原生实现完成（verifying，待用户实际托盘自验 + 三平台 CI）：用户确认 demo 后按 klip Fluent shell 规格实现 Windows 自绘 WPF 弹窗（状态头 / 打开 / 退出，深浅跟随系统、高对比度降级、键盘导航、托盘锚点上方定位）与 macOS NSStatusItem 同语义菜单（不改关窗即退出生命周期）。四轮独立 subagent CR 共 21 项属实发现全部修复复核（含 DpiForMonitor 签名、NotifyIcon 锚点恒零、行模板缺 ContentPresenter、macOS 测试构造不可编译等 P1，及测量宽度、status_* 键漂移防护、负原点定位等加固），每轮均实跑/复核 Windows 测试套件；Windows 全部测试 PASS、Release 重构建通过、`harness verify` 除已安装版占 UDP 47610 的既有环境项外全绿；swift test 随 CI。混合 DPI 定位、长按右键 >350ms 重开边界与 fps/码率极端舍入差异如实记录，实际托盘交互按先例由用户自验。
 

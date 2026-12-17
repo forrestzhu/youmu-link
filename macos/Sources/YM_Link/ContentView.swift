@@ -87,6 +87,12 @@ struct ContentView: View {
         .onChange(of: model.snapshot.mirror.displayId, initial: true) { _, id in
             if let id { selectedDisplay = id }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refreshScreenConsent()
+        }
+        .onChange(of: model.snapshot.mirror.permission, initial: true) { _, _ in
+            model.refreshScreenConsent()
+        }
         .onChange(of: model.snapshot.mirror.status, initial: true) { _, _ in
             if model.isMirrorActive {
                 audio = model.snapshot.mirror.audio
@@ -336,12 +342,18 @@ struct ContentView: View {
             if let error = model.snapshot.mirror.error {
                 Label(model.backendMessage(error), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
             }
-            if model.snapshot.mirror.permission != "granted" {
+            if model.screenConsent != .granted {
                 HStack(spacing: 10) {
                     Image(systemName: "hand.raised").foregroundStyle(.secondary)
-                    Text(model.l("screen_permission")).font(.caption).foregroundStyle(.secondary)
-                    Spacer()
-                    Button(model.l("open_settings")) { model.openScreenSettings() }.font(.caption)
+                    if model.screenConsent == .settings {
+                        Text(model.l("error_screen_permission")).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(model.l("open_settings")) { model.openScreenSettings() }
+                    } else {
+                        Text(model.l("screen_permission")).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(model.l("request_screen_permission")) { model.requestScreenConsent() }
+                    }
                 }
                 .padding(12).background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
             }

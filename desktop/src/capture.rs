@@ -42,10 +42,12 @@ mod platform {
     use super::*;
     use screencapturekit::prelude::*;
     use screencapturekit::stream::delegate_trait::SCStreamDelegateTrait;
+    use screencapturekit::{CVPixelBuffer, SCFrameStatus};
     use std::ffi::c_void;
     use std::ptr;
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
     use std::sync::{Arc, Mutex};
+    use std::time::{Duration, Instant};
 
     type Ref = *const c_void;
     type SessionRef = *mut c_void;
@@ -532,7 +534,18 @@ mod platform {
         }
     }
 
+    // ScreenCaptureKit may only deliver an idle notification while nothing changes.
+    // Keep one retained GPU buffer, never a CPU copy or an unbounded frame history.
+    struct LastImage {
+        image: CVPixelBuffer,
+        pts_us: u64,
+        received: Instant,
+    }
+
     struct Encoder {
+        last_image: Option<LastImage>,
+        last_submit: Option<(Instant, u64)>,
+        key_due: Option<Instant>,
         session: SessionRef,
         context: Box<Arc<Output>>,
     }
@@ -543,6 +556,9 @@ mod platform {
     impl Encoder {
         fn new(profile: Profile, output: Arc<Output>) -> Result<Self, String> {
             let mut encoder = Self {
+                last_image: None,
+                last_submit: None,
+                key_due: None,
                 session: ptr::null_mut(),
                 context: Box::new(output),
             };
@@ -604,6 +620,78 @@ mod platform {
             Ok(encoder)
         }
 
+        fn capture_frame(&mut self, sample: &CMSampleBuffer) {
+            match sample.frame_status() {
+                Some(SCFrameStatus::Idle) => return,
+                Some(SCFrameStatus::Complete | SCFrameStatus::Started) => (),
+                _ => {
+                    self.discard_image();
+                    return;
+                }
+            }
+            if !sample.is_valid() || !sample.data_is_ready() {
+                self.discard_image();
+                return;
+            }
+            // SAFETY: this BGRA stream supplies a CVPixelBuffer borrowed from the
+            // live sample. from_raw_borrowed retains it until replacement or stop.
+            let image =
+                unsafe { CVPixelBuffer::from_raw_borrowed(sample.image_buffer_ptr_borrowed()) };
+            if let (Some(image), Some(pts_us)) = (image, timestamp(sample.presentation_timestamp()))
+            {
+                self.submit_image(image, pts_us, Instant::now());
+            } else {
+                self.discard_image();
+            }
+        }
+
+        fn discard_image(&mut self) {
+            self.last_image = None;
+            self.key_due = None;
+        }
+
+        fn submit_image(&mut self, image: CVPixelBuffer, pts_us: u64, now: Instant) {
+            self.last_image = Some(LastImage {
+                image,
+                pts_us,
+                received: now,
+            });
+            self.send_image(now, pts_us);
+        }
+
+        fn refresh_idle(&mut self, now: Instant) {
+            if self
+                .last_submit
+                .is_some_and(|(last, _)| now.duration_since(last) < Duration::from_millis(80))
+            {
+                return;
+            }
+            if let Some(frame) = &self.last_image {
+                let elapsed = u64::try_from(now.duration_since(frame.received).as_micros())
+                    .unwrap_or(u64::MAX);
+                self.send_image(now, frame.pts_us.saturating_add(elapsed));
+            }
+        }
+
+        fn send_image(&mut self, now: Instant, pts_us: u64) {
+            let Some(frame) = &self.last_image else {
+                return;
+            };
+            // A real frame can have been captured just before an idle refresh.
+            let pts_us = self
+                .last_submit
+                .map_or(pts_us, |(_, last)| pts_us.max(last.saturating_add(1)));
+            let Ok(pts) = i64::try_from(pts_us) else {
+                return;
+            };
+            if self.key_due.is_none_or(|due| now >= due) {
+                self.context.need_keyframe.store(true, Ordering::SeqCst);
+                self.key_due = Some(now + Duration::from_secs(1));
+            }
+            self.last_submit = Some((now, pts_us));
+            self.encode(frame.image.as_ptr(), CMTime::new(pts, 1_000_000));
+        }
+
         fn encode(&mut self, image: *mut c_void, pts: CMTime) {
             let output = &self.context;
             if self.session.is_null()
@@ -657,6 +745,7 @@ mod platform {
         }
 
         fn stop(&mut self) {
+            self.discard_image();
             if !self.session.is_null() {
                 // CompleteFrames waits for all pending output callbacks before the context is freed.
                 unsafe {
@@ -691,6 +780,7 @@ mod platform {
         stream: Option<SCStream>,
         handlers: Vec<(usize, SCStreamOutputType)>,
         encoder: Arc<Mutex<Encoder>>,
+        idle_worker: Option<std::thread::JoinHandle<()>>,
         output: Arc<Output>,
     }
 
@@ -780,6 +870,7 @@ mod platform {
                 stream: Some(stream),
                 handlers: Vec::new(),
                 encoder: Arc::clone(&encoder),
+                idle_worker: None,
                 output: Arc::clone(&output),
             };
             let video_output = Arc::clone(&output);
@@ -789,19 +880,10 @@ mod platform {
                 .expect("stream was constructed above")
                 .add_output_handler(
                     move |sample: CMSampleBuffer, _: SCStreamOutputType| {
-                        if !video_output.running.load(Ordering::SeqCst)
-                            || !sample.is_valid()
-                            || !sample.data_is_ready()
-                        {
-                            return;
-                        }
-                        let image = sample.image_buffer_ptr_borrowed();
-                        let pts = sample.presentation_timestamp();
-                        if image.is_null() || timestamp(pts).is_none() {
-                            return;
-                        }
                         if let Ok(mut encoder) = encoder.lock() {
-                            encoder.encode(image, pts);
+                            if video_output.running.load(Ordering::SeqCst) {
+                                encoder.capture_frame(&sample);
+                            }
                         }
                     },
                     SCStreamOutputType::Screen,
@@ -836,6 +918,25 @@ mod platform {
                 .expect("stream was constructed above")
                 .start_capture()
                 .map_err(|_| "Unable to start screen capture; check Screen Recording permission")?;
+            let encoder = Arc::clone(&capture.encoder);
+            let active = Arc::clone(&capture.output);
+            capture.idle_worker = Some(
+                std::thread::Builder::new()
+                    .name("ym-mirror-idle".to_owned())
+                    .spawn(move || loop {
+                        std::thread::park_timeout(Duration::from_millis(50));
+                        if !active.running.load(Ordering::SeqCst)
+                            || active.failed.load(Ordering::SeqCst)
+                        {
+                            break;
+                        }
+                        let Ok(mut encoder) = encoder.lock() else {
+                            break;
+                        };
+                        encoder.refresh_idle(Instant::now());
+                    })
+                    .map_err(|_| "Unable to start the screen refresh timer")?,
+            );
             Ok(capture)
         }
 
@@ -859,6 +960,10 @@ mod platform {
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner);
                 self.output.running.store(false, Ordering::SeqCst);
+            }
+            if let Some(worker) = self.idle_worker.take() {
+                worker.thread().unpark();
+                let _ = worker.join();
             }
             if let Some(mut stream) = self.stream.take() {
                 self.output
@@ -1129,7 +1234,17 @@ mod platform {
                 ptr::write_bytes(base, 0, CVPixelBufferGetBytesPerRow(pixel) * 64);
                 assert_eq!(CVPixelBufferUnlockBaseAddress(pixel, 0), 0);
             }
-            encoder.encode(pixel, CMTime::new(0, 30));
+            let now = Instant::now();
+            let image = unsafe { CVPixelBuffer::from_raw_borrowed(pixel) }.unwrap();
+            encoder.submit_image(image.clone(), 0, now);
+            encoder.refresh_idle(now + Duration::from_millis(40));
+            assert_eq!(output.video_attempts.load(Ordering::Relaxed), 1);
+            encoder.refresh_idle(now + Duration::from_millis(100));
+            encoder.refresh_idle(now + Duration::from_millis(1100));
+            encoder.submit_image(image, 1_099_000, now + Duration::from_millis(1101));
+            encoder.discard_image();
+            encoder.refresh_idle(now + Duration::from_secs(2));
+            assert_eq!(output.video_attempts.load(Ordering::Relaxed), 4);
             encoder.stop();
             let config = tokio::time::timeout(std::time::Duration::from_secs(5), receiver.recv())
                 .await
@@ -1151,7 +1266,17 @@ mod platform {
             let nal_length = u32::from_be_bytes(frame.data[..4].try_into().unwrap()) as usize;
             assert!(nal_length > 0 && nal_length + 4 <= frame.data.len());
             assert!(!output.failed.load(Ordering::SeqCst));
-            assert_eq!(output.video_attempts.load(Ordering::Relaxed), 1);
+            let mut frames = vec![frame];
+            while let Ok(packet) = receiver.try_recv() {
+                if packet.kind == "video" {
+                    frames.push(packet);
+                }
+            }
+            assert_eq!(
+                frames.iter().map(|p| p.pts_us).collect::<Vec<_>>(),
+                vec![0, 100_000, 1_100_000, 1_100_001]
+            );
+            assert!(frames[2].keyframe);
             assert_eq!(output.video_drops.load(Ordering::Relaxed), 0);
         }
     }

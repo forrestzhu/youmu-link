@@ -1,4 +1,5 @@
 import AppKit
+import CoreGraphics
 import CYMLink
 import Foundation
 
@@ -41,6 +42,8 @@ final class DesktopModel: ObservableObject {
     @Published var language: String = UserDefaults.standard.string(forKey: "interfaceLanguage") ?? "system" {
         didSet { UserDefaults.standard.set(language, forKey: "interfaceLanguage") }
     }
+    enum ScreenConsent { case request, settings, granted }
+    @Published private(set) var screenConsent: ScreenConsent = .request
     @Published var showAddress = false
     @Published var addressDraft = ""
     @Published private(set) var pairingInput = PairingInput()
@@ -192,6 +195,17 @@ final class DesktopModel: ObservableObject {
         guard !address.isEmpty else { return }
         command("connect", ["address": address])
         showAddress = false
+    }
+
+    // Consent belongs to the installed app. Checking it never starts a capture session.
+    func requestScreenConsent(check: () -> Bool = CGPreflightScreenCaptureAccess,
+                              request: () -> Bool = CGRequestScreenCaptureAccess) {
+        screenConsent = check() || request() ? .granted : .settings
+    }
+
+    func refreshScreenConsent(check: () -> Bool = CGPreflightScreenCaptureAccess) {
+        let next: ScreenConsent = check() ? .granted : (screenConsent == .settings ? .settings : .request)
+        if screenConsent != next { screenConsent = next }
     }
 
     func openScreenSettings() {
