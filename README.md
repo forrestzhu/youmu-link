@@ -8,6 +8,8 @@ The Windows and macOS desktop companion for **Youmu VR Player** on Meta Quest 3 
 
 [**Download YM_Link**](https://youmu.forrestzhu.com/ym-link/#download) · [Setup](docs/engineering/DISTRIBUTION.md) · [简体中文](docs/README.zh-CN.md) · [Youmu VR Player](https://youmu.forrestzhu.com/en/)
 
+[Get Youmu on Meta Quest](https://www.meta.com/experiences/youmu-vr-player/1376678865521014/) · [Engineering blog](https://youmu.forrestzhu.com/en/blog/)
+
 ![YM_Link connects Windows or macOS to Youmu on Quest 3 / 3S over an encrypted local network. Pair with four digits, share selected folders, and browse, stream or transfer videos without a cloud relay. Screen mirroring is experimental.](docs/assets/ym-link-overview-v2.png)
 
 ## Bring your library with you

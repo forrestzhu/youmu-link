@@ -1,6 +1,8 @@
 # 当前进度
 
-更新：2026-12-17。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+更新：2026-12-18。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+
+[YML-039 README 互链](tasks/archive/YML-039-readme-youmu.md) done。中英文导航已加入游目商店与技术手记，三个地址回读通过。
 
 [YML-038 0.2.0 发布](tasks/archive/YML-038-release-020.md) done。[v0.2.0](https://github.com/forrestzhu/youmu-link/releases/tag/v0.2.0) 已公开，三平台检查和双平台打包通过。标签指向 3d7b3c7，九项公开资产全部回读，更新清单签名有效。0.1.0 需手动升级。
 

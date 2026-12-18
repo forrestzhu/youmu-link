@@ -8,6 +8,8 @@ YM_Link 是 Youmu VR Player（游目）的 Windows / macOS 桌面伴侣，与 Me
 
 [**下载 YM_Link**](https://youmu.forrestzhu.com/zh/ym-link/#download) · [安装说明](engineering/DISTRIBUTION.md) · [English](../README.md) · [游目官网](https://youmu.forrestzhu.com/)
 
+[在 Meta 商店获取游目](https://www.meta.com/experiences/youmu-vr-player/1376678865521014/) · [游目技术手记](https://youmu.forrestzhu.com/blog/)
+
 ![Windows / macOS 与 Quest 3 / 3S 上的游目通过加密局域网连接，四位配对，无云端中继；只共享所选目录，在头显浏览、播放或传输影片。屏幕镜像仍为实验功能。](assets/ym-link-overview-v2.png)
 
 - **电脑片库，头显直接看。** 只共享你选择的目录，在游目内浏览、直接播放，或传输到头显稍后观看。
