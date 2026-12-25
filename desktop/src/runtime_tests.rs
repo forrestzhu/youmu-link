@@ -203,6 +203,7 @@ fn authenticated_eof_disconnects_without_an_alert_but_auth_and_protocol_failures
                 wait_state(&backend, |s| s.error_id > 0).await;
                 let state = backend.state.lock().unwrap();
                 assert!(state.error.is_some());
+                assert!(state.error_is_background);
                 assert!(!state.peers.iter().any(|p| p.trusted));
                 return;
             }
@@ -244,8 +245,9 @@ fn authenticated_eof_disconnects_without_an_alert_but_auth_and_protocol_failures
                 let (_read, mut write) = session.into_split().unwrap();
                 write.send(&Message::Ping { v: VERSION - 1 }).await.unwrap();
                 wait_state(&backend, |s| s.error_id > before).await;
+                let state = backend.state.lock().unwrap();
                 assert!(
-                    backend.state.lock().unwrap().error.is_some(),
+                    state.error.is_some() && !state.error_is_background,
                     "an authenticated protocol violation must still surface"
                 );
             } else {
@@ -574,6 +576,11 @@ async fn known_mismatch_pauses_route(anonymous: bool) {
         "automatic retry cannot open a pairing window"
     );
     wait_dial().await;
+    {
+        let state = shared.state.lock().unwrap();
+        assert_eq!(state.error.as_deref(), Some("explicit pairing required"));
+        assert!(state.error_is_background);
+    }
     for _ in 0..2 {
         dial(shared.clone(), address, expected.clone(), false);
         assert!(
@@ -2400,7 +2407,7 @@ fn repeated_snapshot_errors_have_distinct_event_ids() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn manual_dial_checks_the_actual_endpoint_before_untrusted_advertised_port() {
+async fn identity_conflict_rejects_probes_and_preserves_manual_feedback() {
     let (shared, mut writer, _incoming, _read, server, _commands) = isolated_file_server().await;
     writer.send(&Message::Bye { v: VERSION }).await.unwrap();
     server.await.unwrap().unwrap();
@@ -2429,38 +2436,59 @@ async fn manual_dial_checks_the_actual_endpoint_before_untrusted_advertised_port
     } else {
         address.port() + 1
     };
-    let client = TcpStream::connect(address).await.unwrap();
-    let app = shared.clone();
-    let connection_task = tokio::spawn(async move {
-        connection(app, client, address, true, None, true).await;
-    });
-    let (socket, _) = listener.accept().await.unwrap();
-    let _remote = SecureSession::handshake(
-        socket,
-        false,
-        &changed,
-        Hello::new(&changed, "replacement", "headset-test", advertised_port),
-    )
-    .await
-    .unwrap();
-    let rejected = tokio::time::timeout(Duration::from_millis(750), async {
-        loop {
-            if shared.state.lock().unwrap().error.as_deref()
-                == Some("paired identity key changed; forget the old device before pairing again")
-            {
-                break;
-            }
-            tokio::task::yield_now().await;
-        }
-    })
-    .await;
-    connection_task.abort();
-    let _ = connection_task.await;
-    assert!(
-        rejected.is_ok(),
-        "changed identity at the dialed endpoint was not rejected before pairing"
-    );
-    assert!(shared.state.lock().unwrap().pairing.is_none());
+    for (initiator, manual, expected, event) in [
+        (true, false, Some(pinned.device_id()), 1),
+        (true, false, None, 1),
+        (false, false, None, 1),
+        (true, true, None, 2),
+        (true, true, None, 3),
+    ] {
+        let client = TcpStream::connect(address).await.unwrap();
+        let (socket, _) = listener.accept().await.unwrap();
+        let (local, remote, port) = if initiator {
+            // A different advertised port cannot bypass the actual dialed pin.
+            (client, socket, advertised_port)
+        } else {
+            (socket, client, address.port())
+        };
+        let peer_address = local.peer_addr().unwrap();
+        let task = tokio::spawn(connection(
+            shared.clone(),
+            local,
+            peer_address,
+            initiator,
+            expected,
+            manual,
+        ));
+        let _remote = SecureSession::handshake(
+            remote,
+            !initiator,
+            &changed,
+            Hello::new(&changed, "replacement", "headset-test", port),
+        )
+        .await
+        .unwrap();
+        tokio::time::timeout(Duration::from_millis(750), task)
+            .await
+            .expect("conflict must be rejected before Known")
+            .unwrap();
+        assert!(shared.active.lock().unwrap().is_none());
+        assert!(!shared
+            .trust
+            .lock()
+            .await
+            .peers()
+            .iter()
+            .any(|p| p.device_id == changed.device_id()));
+        let state = shared.state.lock().unwrap();
+        assert!(state.pairing.is_none());
+        assert_eq!(state.error_id, event);
+        assert_eq!(state.error.as_deref(), Some("paired identity key changed"));
+        assert_eq!(
+            serde_json::to_value(&*state).unwrap()["error_is_background"],
+            !manual
+        );
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

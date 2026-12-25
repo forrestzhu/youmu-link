@@ -87,6 +87,7 @@ pub struct Snapshot {
     pub shares: Vec<Share>,
     pub transfers: Vec<Transfer>,
     pub error_id: u64,
+    pub error_is_background: bool,
     pub error: Option<String>,
 }
 
@@ -104,6 +105,7 @@ impl Snapshot {
             shares: vec![],
             transfers: vec![],
             error_id: 0,
+            error_is_background: false,
             error: None,
         }
     }
@@ -111,6 +113,20 @@ impl Snapshot {
     pub fn set_error(&mut self, error: impl Into<String>) {
         self.error_id = self.error_id.wrapping_add(1);
         self.error = Some(error.into());
+        self.error_is_background = false;
+    }
+
+    pub fn set_connection_warning(&mut self, error: String) {
+        if self.error_is_background && self.error.as_ref() == Some(&error) {
+            return;
+        }
+        self.set_error(error);
+        self.error_is_background = true;
+    }
+
+    pub fn clear_error(&mut self) {
+        self.error = None;
+        self.error_is_background = false;
     }
 
     pub fn interrupt_transfers(&mut self) {

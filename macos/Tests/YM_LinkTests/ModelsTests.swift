@@ -219,6 +219,42 @@ final class ModelsTests: XCTestCase {
         XCTAssertFalse(stopped.isMirroring)
     }
 
+    @MainActor
+    func testBackgroundConnectionWarningsNeverOpenAnAlert() throws {
+        let model = DesktopModel(startBackend: false)
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let json = #"""
+        {"device_name":"Mac","status":"ready","listen_port":1,"discovery_port":2,
+         "peers":[],"displays":[],"shares":[],"transfers":[],
+         "mirror":{"status":"stopped","permission":"unknown","audio":false,"quality":"balanced"},
+         "error_id":1,"error":"paired identity key changed","error_is_background":true}
+        """#
+        model.applySnapshot(try decoder.decode(Snapshot.self, from: Data(json.utf8)))
+        XCTAssertNil(model.error)
+        XCTAssertEqual(model.snapshot.connectionWarning, "paired identity key changed")
+        let manual = json.replacingOccurrences(of: "true", with: "false")
+            .replacingOccurrences(of: #""error_id":1"#, with: #""error_id":2"#)
+        model.applySnapshot(try decoder.decode(Snapshot.self, from: Data(manual.utf8)))
+        XCTAssertNil(model.snapshot.connectionWarning)
+        XCTAssertEqual(model.error, model.l("error_identity_changed"))
+    }
+
+    func testConnectionFailuresHaveSpecificRecoveryMessages() {
+        for language in ["zh-Hans", "en"] {
+            for (message, key) in [
+                ("paired identity key changed; forget the old device before pairing again", "error_identity_changed"),
+                ("pairing busy; try again", "error_pairing_busy"),
+                ("cannot connect; confirm the other device is on the same Wi-Fi", "error_connection"),
+                ("a shared folder is unavailable; add it again after reconnecting the disk", "error_shared_folder_offline")
+            ] {
+                let expected = Localizer.string(key, language: language)
+                XCTAssertNotEqual(expected, key)
+                XCTAssertEqual(Localizer.backendMessage(message, language: language), expected)
+            }
+        }
+    }
+
     func testBackendErrorsAreDeliveredOncePerEventEvenWhenTextRepeats() {
         var cursor = SnapshotErrorCursor()
         var snapshot = Snapshot.empty

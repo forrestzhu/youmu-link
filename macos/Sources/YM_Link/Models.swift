@@ -14,6 +14,9 @@ struct Snapshot: Decodable, Equatable {
     var errorId: UInt64
     var error: String?
 
+    var errorIsBackground: Bool?
+    var connectionWarning: String? { errorIsBackground == true ? error : nil }
+
     static let empty = Snapshot(
         deviceName: "", status: "starting", listenPort: 0, discoveryPort: 0,
         peers: [], pairing: nil, displays: [], mirror: .empty, shares: [], transfers: [], errorId: 0, error: nil
@@ -26,7 +29,7 @@ struct SnapshotErrorCursor {
     mutating func consume(_ snapshot: Snapshot) -> String? {
         guard snapshot.errorId != lastId else { return nil }
         lastId = snapshot.errorId
-        return snapshot.error
+        return snapshot.errorIsBackground == true ? nil : snapshot.error
     }
 }
 
@@ -186,13 +189,16 @@ enum Localizer {
         let text = source.hasPrefix(protocolPrefix) ? String(source.dropFirst(protocolPrefix.count)) : source
         let key: String
         switch text {
-        case "paired identity key changed": key = "error_identity_changed"
+        case "paired identity key changed", "paired identity key changed; forget the old device before pairing again": key = "error_identity_changed"
         case "pairing code rejected": key = "error_pairing_rejected"
         case "pairing code expired", "pairing expired": key = "pairing_expired"
         case "explicit pairing required": key = "error_pairing_required"
         case "enter the four digit pairing code": key = "error_pairing_digits"
         case "no pairing input is pending": key = "error_pairing_not_pending"
         case "session authentication failed": key = "error_authentication"
+        case "pairing busy; try again": key = "error_pairing_busy"
+        case "cannot connect; confirm the other device is on the same wi-fi": key = "error_connection"
+        case "a shared folder is unavailable; add it again after reconnecting the disk": key = "error_shared_folder_offline"
         case "connection timed out": key = "error_connection_timeout"
         case "disconnect the current device first": key = "error_disconnect_first"
         case "select a device or enter its address": key = "error_choose_device"

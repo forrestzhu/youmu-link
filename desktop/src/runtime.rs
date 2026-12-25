@@ -633,22 +633,25 @@ async fn connection_guarded(
     } else {
         handshake.await
     };
+    // A rejected background probe is a connection warning, not a failed
+    // user action. Never let a stale probe interrupt a newer session.
+    let epoch = dial_guard.as_ref().map(|(epoch, _)| *epoch);
+    let report_rejection = |error: &session::Error| {
+        if initiator && manual {
+            shared.dial_error(address, error.to_string(), epoch);
+        } else if matches!(error, session::Error::IdentityChanged)
+            || matches!(error, session::Error::Protocol(detail) if detail.contains("incompatible application version"))
+        {
+            let active = shared.active.lock().expect("lock poisoned");
+            if active.is_none() && epoch == Some(*shared.dial_cancel.borrow()) {
+                shared.edit(|s| s.set_connection_warning(error.to_string()));
+            }
+        }
+    };
     let mut session = match result {
         Ok(session) => session,
         Err(error) => {
-            if initiator && manual {
-                shared.dial_error(
-                    address,
-                    error.to_string(),
-                    dial_guard.as_ref().map(|(epoch, _)| *epoch),
-                );
-            } else if matches!(&error, session::Error::Protocol(detail) if detail.contains("incompatible application version"))
-            {
-                let active = shared.active.lock().expect("lock poisoned");
-                if active.is_none() {
-                    shared.error(error.to_string());
-                }
-            }
+            report_rejection(&error);
             return;
         }
     };
@@ -676,7 +679,7 @@ async fn connection_guarded(
                 .check_endpoint(&remote, &session.remote_key(), &endpoint)
                 .is_err()
         {
-            shared.error("paired identity key changed; forget the old device before pairing again");
+            report_rejection(&session::Error::IdentityChanged);
             return;
         }
         // Anonymous discovery is only a hint. Probe a moved peer's encrypted
@@ -701,13 +704,7 @@ async fn connection_guarded(
     let needs_pairing = match result {
         Ok(needed) => needed,
         Err(error) => {
-            if initiator && manual {
-                shared.dial_error(
-                    address,
-                    error.to_string(),
-                    dial_guard.as_ref().map(|(epoch, _)| *epoch),
-                );
-            }
+            report_rejection(&error);
             return;
         }
     };
@@ -724,14 +721,7 @@ async fn connection_guarded(
                 .check_endpoint(&remote, &session.remote_key(), &endpoint)
                 .is_err()
         {
-            if initiator && manual {
-                shared.dial_error(
-                    address,
-                    "paired identity key changed; forget the old device before pairing again"
-                        .into(),
-                    dial_guard.as_ref().map(|(epoch, _)| *epoch),
-                );
-            }
+            report_rejection(&session::Error::IdentityChanged);
             return;
         }
         if local_trust
@@ -769,7 +759,7 @@ async fn connection_guarded(
                 {
                     peer.status = "disconnected".into();
                 }
-                state.set_error(session::Error::PairingRequired.to_string());
+                state.set_connection_warning(session::Error::PairingRequired.to_string());
             });
         }
         return;
@@ -911,11 +901,14 @@ async fn connection_guarded(
                             clear_window = true;
                         }
                     }
-                } else if !matches!(error, session::Error::Cancelled)
-                    && !(was_authorized
-                        && matches!(error, session::Error::Io(_) | session::Error::Timeout))
-                {
-                    s.set_error(error.to_string());
+                } else if !matches!(error, session::Error::Cancelled) {
+                    if !manual && !was_authorized {
+                        s.set_connection_warning(error.to_string());
+                    } else if !was_authorized
+                        || !matches!(error, session::Error::Io(_) | session::Error::Timeout)
+                    {
+                        s.set_error(error.to_string());
+                    }
                 }
             } else {
                 s.pairing = None;
@@ -1045,7 +1038,7 @@ async fn authorize_and_serve(
         );
         s.pairing = None;
         s.status = "connected".into();
-        s.error = None;
+        s.clear_error();
     }) {
         return Err(session::Error::Cancelled);
     }
@@ -1713,7 +1706,7 @@ async fn handle_command(
                 .expect("lock poisoned")
                 .clear();
             shared.edit(|s| {
-                s.error = None;
+                s.clear_error();
                 s.pairing = None;
             });
             dial(Arc::clone(&shared), address, expected, true);
@@ -1914,7 +1907,12 @@ async fn handle_command(
                 .lock()
                 .expect("lock poisoned")
                 .remove(&peer_id);
-            shared.edit(|s| s.peers.retain(|p| p.id != peer_id));
+            shared.edit(|s| {
+                s.peers.retain(|p| p.id != peer_id);
+                if s.error_is_background {
+                    s.clear_error();
+                }
+            });
         }
         command @ (Command::AddShare { .. } | Command::RemoveShare { .. }) => {
             tokio::task::spawn_blocking(move || {
