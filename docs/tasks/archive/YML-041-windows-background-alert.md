@@ -1,13 +1,13 @@
 # YML-041：Windows 后台连接警告与手动错误分离
 
-Status: verifying
+Status: done
 Workflow: behavior
 Requires-Device: no
 Tests: desktop::runtime::tests::identity_conflict_rejects_probes_and_preserves_manual_feedback，Windows 模型、文案和编译后主窗口测试
 
 ## Scope
 
-检查 [YML-040](archive/YML-040-macos-background-alert.md) 相关 Windows 反馈。处理自动连接警告分流、共用快照和两端手动恢复指引，不改变配对、协议或发布版本。
+检查 [YML-040](YML-040-macos-background-alert.md) 相关 Windows 反馈。处理自动连接警告分流、共用快照和两端手动恢复指引，不改变配对、协议或发布版本。
 
 ## Spec
 
@@ -17,7 +17,7 @@ WPF 将后台事件放在未连接时的连接区，保留已显示的操作失�
 
 - [x] 复现原生模型误分类与文案回退，覆盖手动反馈、后台重试、恢复和兼容性。
 - [x] 完成至少两轮独立 subagent CR，修复并复核属实发现。
-- [ ] 完整门禁、Windows 原生编译、实际 WPF 窗口启动及测试通过。
+- [x] 完整门禁、Windows 原生编译、实际 WPF 窗口启动及测试通过。
 
 ## Verification
 
@@ -32,6 +32,8 @@ WPF 将后台事件放在未连接时的连接区，保留已显示的操作失�
 - 第 2 轮由另一独立 subagent 审查 1438f8e 加 desktop、macos、windows 差异 SHA-256 前缀 3fd73ff3a106。复核第 1 轮覆盖问题关闭，未发现新增问题。
 - macOS 26.3.1 arm64，harness verify 通过，Python 51、Rust 114 通过，硬件编码与吞吐基准默认忽略。Swift 15 项与本地 build_macos.py 通过，目标 14+。原开发签名备份换入、启动、主窗口和监听正常，配对和共享配置未变。macOS 14 / Intel 与头显互操作 not-run。
 
+- [1158b93 的 Windows CI](https://github.com/forrestzhu/youmu-link/actions/runs/51724300385/job/159898391553) 成功。windows-2025 上 Rust 124 通过、3 默认忽略。build_windows.py --smoke-test 通过，含 .NET 原生模型 / 中英文文案、编译后 WPF 主窗（合成快照验证警告与前台失败，独立启动窗口）、DLL 生命周期、Release 构建、真实后端启动和清理。安装器、便携 ZIP、加密读取基准和 x64 构建包上传均成功。Linux 检查和 gitleaks 成功，记录时云端 macOS 仍排队，未计作通过。
+
 ## Next
 
-推送后核验 Windows CI 的编译后主窗口、原生测试、构建与启动。未发 Release。
+Windows 使用 CI 开发制品，未发布 Release，未更改用户的 Windows 安装。
