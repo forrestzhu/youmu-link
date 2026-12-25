@@ -14,8 +14,9 @@ struct Snapshot: Decodable, Equatable {
     var errorId: UInt64
     var error: String?
 
-    var errorIsBackground: Bool?
-    var connectionWarning: String? { errorIsBackground == true ? error : nil }
+    var connectionWarning: String?
+    var errorIsBackground: Bool? // Older backends shared the error slot.
+    var visibleConnectionWarning: String? { connectionWarning ?? (errorIsBackground == true ? error : nil) }
 
     static let empty = Snapshot(
         deviceName: "", status: "starting", listenPort: 0, discoveryPort: 0,

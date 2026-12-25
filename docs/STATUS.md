@@ -2,6 +2,8 @@
 
 更新：2026-12-25。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
 
+[YML-041 Windows 连接警告](tasks/YML-041-windows-background-alert.md) verifying。Windows 后台警告改入连接区，两轮独立 CR 后已解决两端轮询间消息互相覆盖。模型、WPF 交叉编译、verify、Swift 及 Mac 同签名更新启动通过，待 Windows 原生 CI。
+
 [YML-040 macOS 后台弹窗](tasks/archive/YML-040-macos-background-alert.md) done。后台连接警告改在连接区显示，手动连接保留具体反馈。回环、Swift 15 项和 verify 通过，本机同签名更新启动，配置未变。截图无法唯一定位历史触发源，真机长期复现未验证。
 
 [YML-039 README 互链](tasks/archive/YML-039-readme-youmu.md) done。中英文导航已加入游目商店与技术手记，三个地址回读通过。

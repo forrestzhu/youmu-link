@@ -112,7 +112,7 @@
       <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28">
         <StackPanel>
           <Border x:Name="ErrorPanel" Visibility="Collapsed" Padding="14" Background="{DynamicResource ErrorSurface}" CornerRadius="10" Margin="0,0,0,22">
-            <DockPanel><Button DockPanel.Dock="Right" Content="{DynamicResource dismiss}" Click="DismissError" Style="{StaticResource QuietButton}" Margin="12,0,0,0" VerticalAlignment="Center"/><TextBlock x:Name="ErrorText" Foreground="{DynamicResource ErrorInk}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive"/></DockPanel>
+            <DockPanel><Button x:Name="DismissErrorButton" DockPanel.Dock="Right" Content="{DynamicResource dismiss}" Click="DismissError" Style="{StaticResource QuietButton}" Margin="12,0,0,0" VerticalAlignment="Center"/><TextBlock x:Name="ErrorText" Foreground="{DynamicResource ErrorInk}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive"/></DockPanel>
           </Border>
           <Border x:Name="PairingPanel" Visibility="Collapsed" Padding="18" Background="{DynamicResource SoftSurface}" CornerRadius="10" Margin="0,0,0,24">
             <StackPanel>
@@ -135,7 +135,7 @@
             </StackPanel>
           </Border>
           <Border x:Name="ConnectionNotice" Background="{DynamicResource SoftSurface}" CornerRadius="10" Padding="15" Margin="0,0,0,22">
-            <StackPanel><TextBlock x:Name="ConnectionTitle" FontWeight="SemiBold" /><TextBlock Text="{DynamicResource connection_hint}" Style="{StaticResource Secondary}" Margin="0,5,0,0" /></StackPanel>
+            <StackPanel><TextBlock x:Name="ConnectionTitle" FontWeight="SemiBold" /><TextBlock x:Name="ConnectionHint" Style="{StaticResource Secondary}" Margin="0,5,0,0" /></StackPanel>
           </Border>
           <Grid x:Name="WorkspaceContent">
 <StackPanel x:Name="MirrorPage" Visibility="Collapsed">

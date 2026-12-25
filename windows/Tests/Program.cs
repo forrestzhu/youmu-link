@@ -98,6 +98,34 @@ var cursor = new ErrorCursor();
 Check(cursor.Consume(snapshot) == "connection closed", "First error event.");
 Check(cursor.Consume(snapshot) == null, "Repeated error event must be consumed once.");
 Check(cursor.Consume(snapshot with { ErrorId = 4 }) == "connection closed", "Same message with new event id must surface.");
+var background = JsonSerializer.Deserialize<Snapshot>("""
+{"status":"ready","error_id":5,"error":"paired identity key changed","error_is_background":true}
+""", WireJson.Options)!;
+Check(background.VisibleConnectionWarning == "paired identity key changed", "Legacy background flag must select the connection notice.");
+Check(cursor.Consume(background) is null, "Background warnings must not replace an action error.");
+Check(cursor.Consume(background) is null, "Polling a warning must not reopen the error panel.");
+Check(cursor.Consume(snapshot with { ErrorId = 5 }) is null, "A warning must still advance the event cursor.");
+Check(cursor.Consume(snapshot with { ErrorId = 6 }) == "connection closed", "A later foreground failure must be delivered.");
+var both = JsonSerializer.Deserialize<Snapshot>("""
+{"status":"ready","error_id":7,"error":"folder is already shared","connection_warning":"paired identity key changed"}
+""", WireJson.Options)!;
+Check(cursor.Consume(both) == "folder is already shared" && both.VisibleConnectionWarning == "paired identity key changed",
+    "One poll must deliver the action failure alongside the connection warning.");
+Check(cursor.Consume(both with { ConnectionWarning = null }) is null, "Clearing a warning must not replay the action failure.");
+foreach (var language in new[] { en, zh })
+{
+    foreach (var (message, key) in new[]
+    {
+        ("paired identity key changed", "error_identity_changed"),
+        ("paired identity key changed; forget the old device before pairing again", "error_identity_changed"),
+        ("pairing busy; try again", "error_pairing_busy"),
+        ("cannot connect; confirm the other device is on the same Wi-Fi", "error_connection"),
+        ("a shared folder is unavailable; add it again after reconnecting the disk", "error_shared_folder_offline"),
+        ("explicit pairing required", "error_pairing_required"),
+        ("protocol error: incompatible application version; upgrade YM_Link on both devices", "error_version_incompatible"),
+    })
+        Check(language.Keys.Contains(key) && language.BackendMessage(message) == language[key], $"Expected recovery message {key}.");
+}
 using (var command = JsonDocument.Parse(WireJson.Command("start_mirror", ("display_id", (object)7u), ("audio", true), ("quality", "smooth"))))
 {
     Check(command.RootElement.GetProperty("action").GetString() == "start_mirror", "Command action.");

@@ -117,7 +117,7 @@ public partial class MainWindow : Window
         catch (ObjectDisposedException) when (closing) { }
     }
 
-    private void Apply(Snapshot snapshot)
+    internal void Apply(Snapshot snapshot)
     {
         if (closing) return;
         var oldPairing = current.Pairing;
@@ -196,6 +196,8 @@ public partial class MainWindow : Window
         ShareList.IsEnabled = TransferList.IsEnabled = enabled;
         ConnectionNotice.Visibility = connected ? Visibility.Collapsed : Visibility.Visible;
         ConnectionTitle.Text = L(peers.Count == 0 ? "waiting_headset" : "choose_device");
+        ConnectionHint.Text = current.VisibleConnectionWarning is { } warning
+            ? localizer.BackendMessage(warning) : L("connection_hint");
         DisplayChoice.IsEnabled = enabled && displays.Count > 0;
         NoDisplays.Visibility = displays.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         AudioChoice.IsEnabled = QualityChoice.IsEnabled = !active && !closing;

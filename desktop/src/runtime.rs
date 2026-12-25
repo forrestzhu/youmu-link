@@ -1038,7 +1038,7 @@ async fn authorize_and_serve(
         );
         s.pairing = None;
         s.status = "connected".into();
-        s.clear_error();
+        s.connection_warning = None;
     }) {
         return Err(session::Error::Cancelled);
     }
@@ -1706,7 +1706,7 @@ async fn handle_command(
                 .expect("lock poisoned")
                 .clear();
             shared.edit(|s| {
-                s.clear_error();
+                s.connection_warning = None;
                 s.pairing = None;
             });
             dial(Arc::clone(&shared), address, expected, true);
@@ -1909,9 +1909,7 @@ async fn handle_command(
                 .remove(&peer_id);
             shared.edit(|s| {
                 s.peers.retain(|p| p.id != peer_id);
-                if s.error_is_background {
-                    s.clear_error();
-                }
+                s.connection_warning = None;
             });
         }
         command @ (Command::AddShare { .. } | Command::RemoveShare { .. }) => {

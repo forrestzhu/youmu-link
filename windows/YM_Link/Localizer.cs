@@ -35,7 +35,10 @@ internal sealed class Localizer
         var text = source.StartsWith("protocol error: ", StringComparison.Ordinal) ? source[16..] : source;
         var key = text switch
         {
-            "paired identity key changed" => "error_identity_changed",
+            "paired identity key changed" or "paired identity key changed; forget the old device before pairing again" => "error_identity_changed",
+            "pairing busy; try again" => "error_pairing_busy",
+            "cannot connect; confirm the other device is on the same wi-fi" => "error_connection",
+            "a shared folder is unavailable; add it again after reconnecting the disk" => "error_shared_folder_offline",
             "pairing code rejected" => "error_pairing_rejected",
             "pairing code expired" or "pairing expired" => "pairing_expired",
             "explicit pairing required" => "error_pairing_required",

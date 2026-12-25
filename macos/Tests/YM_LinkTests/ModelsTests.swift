@@ -224,20 +224,31 @@ final class ModelsTests: XCTestCase {
         let model = DesktopModel(startBackend: false)
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        let json = #"""
-        {"device_name":"Mac","status":"ready","listen_port":1,"discovery_port":2,
-         "peers":[],"displays":[],"shares":[],"transfers":[],
-         "mirror":{"status":"stopped","permission":"unknown","audio":false,"quality":"balanced"},
-         "error_id":1,"error":"paired identity key changed","error_is_background":true}
-        """#
-        model.applySnapshot(try decoder.decode(Snapshot.self, from: Data(json.utf8)))
+        func decode(_ feedback: String) throws -> Snapshot {
+            let json = #"""
+            {"device_name":"Mac","status":"ready","listen_port":1,"discovery_port":2,
+             "peers":[],"displays":[],"shares":[],"transfers":[],
+             "mirror":{"status":"stopped","permission":"unknown","audio":false,"quality":"balanced"},
+             \#(feedback)}
+            """#
+            return try decoder.decode(Snapshot.self, from: Data(json.utf8))
+        }
+        model.applySnapshot(try decode(#""error_id":1,"error":"paired identity key changed","error_is_background":true"#))
         XCTAssertNil(model.error)
-        XCTAssertEqual(model.snapshot.connectionWarning, "paired identity key changed")
-        let manual = json.replacingOccurrences(of: "true", with: "false")
-            .replacingOccurrences(of: #""error_id":1"#, with: #""error_id":2"#)
-        model.applySnapshot(try decoder.decode(Snapshot.self, from: Data(manual.utf8)))
-        XCTAssertNil(model.snapshot.connectionWarning)
+        XCTAssertEqual(model.snapshot.visibleConnectionWarning, "paired identity key changed")
+        model.applySnapshot(try decode(#""error_id":2,"error":"paired identity key changed","error_is_background":false"#))
+        XCTAssertNil(model.snapshot.visibleConnectionWarning)
         XCTAssertEqual(model.error, model.l("error_identity_changed"))
+
+        var value = try decode(#""error_id":3,"error":"folder is already shared","connection_warning":"paired identity key changed""#)
+        model.applySnapshot(value)
+        XCTAssertEqual(model.error, model.l("error_folder_shared"))
+        XCTAssertEqual(model.snapshot.visibleConnectionWarning, "paired identity key changed")
+        model.error = nil
+        value.connectionWarning = nil
+        model.applySnapshot(value)
+        XCTAssertNil(model.error)
+        XCTAssertNil(model.snapshot.visibleConnectionWarning)
     }
 
     func testConnectionFailuresHaveSpecificRecoveryMessages() {

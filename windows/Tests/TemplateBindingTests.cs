@@ -62,6 +62,7 @@ internal static class TemplateBindingTests
             window.Top = -20000;
             window.ShowActivated = false;
             window.ShowInTaskbar = false;
+            VerifyConnectionFeedback(window, localizer);
             PopulatePreview(window, localizer, selectLanguage: false);
             var peerList = Need<ListBox>(window, "PeerList");
             var peer = (PeerItem)peerList.Items[0];
@@ -100,6 +101,33 @@ internal static class TemplateBindingTests
             SynchronizationContext.SetSynchronizationContext(synchronizationContext);
         }
         Console.WriteLine("PASS: compiled production BAML device/share/transfer rows and event connectors materialize without starting the backend.");
+    }
+
+    private static void VerifyConnectionFeedback(MainWindow window, Localizer localizer)
+    {
+        var panel = Need<FrameworkElement>(window, "ErrorPanel");
+        var error = Need<TextBlock>(window, "ErrorText");
+        var notice = Need<FrameworkElement>(window, "ConnectionNotice");
+        var hint = Need<TextBlock>(window, "ConnectionHint");
+        var warning = new Snapshot { Status = "ready", ConnectionWarning = "paired identity key changed" };
+        window.Apply(warning);
+        window.Apply(warning);
+        Require(panel.Visibility == Visibility.Collapsed && notice.Visibility == Visibility.Visible &&
+            hint.Text == localizer["error_identity_changed"], "Repeated background warnings belong in the connection notice.");
+
+        var both = warning with { ErrorId = 1, Error = "pairing busy; try again" };
+        window.Apply(both);
+        Require(panel.Visibility == Visibility.Visible && error.Text == localizer["error_pairing_busy"] &&
+            hint.Text == localizer["error_identity_changed"], "Manual failure needs its own recovery message.");
+        window.Apply(both with { ConnectionWarning = "explicit pairing required" });
+        Require(error.Text == localizer["error_pairing_busy"] && hint.Text == localizer["error_pairing_required"],
+            "A new background warning must not overwrite the manual error.");
+        Need<Button>(window, "DismissErrorButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.Apply(both);
+        Require(panel.Visibility == Visibility.Collapsed, "Polling after dismissal must leave the panel closed.");
+        window.Apply(both with { Status = "connected", ConnectionWarning = null });
+        Require(notice.Visibility == Visibility.Collapsed && hint.Text == localizer["connection_hint"],
+            "Successful connection must clear the warning.");
     }
 
     private static void VerifyCloseToTray(MainWindow window)

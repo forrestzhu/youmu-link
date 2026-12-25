@@ -33,6 +33,9 @@ internal sealed record Snapshot
     public List<Share> Shares { get; init; } = [];
     public List<Transfer> Transfers { get; init; } = [];
     public ulong ErrorId { get; init; }
+    public string? ConnectionWarning { get; init; }
+    public bool ErrorIsBackground { get; init; } // Older backends shared the error slot.
+    public string? VisibleConnectionWarning => ConnectionWarning ?? (ErrorIsBackground ? Error : null);
     public string? Error { get; init; }
 }
 
@@ -141,6 +144,6 @@ internal sealed class ErrorCursor
     {
         if (snapshot.ErrorId == last) return null;
         last = snapshot.ErrorId;
-        return snapshot.Error;
+        return snapshot.ErrorIsBackground ? null : snapshot.Error;
     }
 }

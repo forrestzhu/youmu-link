@@ -200,10 +200,10 @@ fn authenticated_eof_disconnects_without_an_alert_but_auth_and_protocol_failures
                 // failures after this point retain the existing feedback.
                 assert!(session.needs_pairing(&TrustStore::memory()).await.unwrap());
                 drop(session);
-                wait_state(&backend, |s| s.error_id > 0).await;
+                wait_state(&backend, |s| s.connection_warning.is_some()).await;
                 let state = backend.state.lock().unwrap();
-                assert!(state.error.is_some());
-                assert!(state.error_is_background);
+                assert!(state.error.is_none());
+                assert_eq!(state.error_id, 0);
                 assert!(!state.peers.iter().any(|p| p.trusted));
                 return;
             }
@@ -247,7 +247,7 @@ fn authenticated_eof_disconnects_without_an_alert_but_auth_and_protocol_failures
                 wait_state(&backend, |s| s.error_id > before).await;
                 let state = backend.state.lock().unwrap();
                 assert!(
-                    state.error.is_some() && !state.error_is_background,
+                    state.error.is_some() && state.connection_warning.is_none(),
                     "an authenticated protocol violation must still surface"
                 );
             } else {
@@ -578,8 +578,11 @@ async fn known_mismatch_pauses_route(anonymous: bool) {
     wait_dial().await;
     {
         let state = shared.state.lock().unwrap();
-        assert_eq!(state.error.as_deref(), Some("explicit pairing required"));
-        assert!(state.error_is_background);
+        assert_eq!(
+            state.connection_warning.as_deref(),
+            Some("explicit pairing required")
+        );
+        assert!(state.error.is_none());
     }
     for _ in 0..2 {
         dial(shared.clone(), address, expected.clone(), false);
@@ -640,6 +643,8 @@ async fn known_mismatch_pauses_route(anonymous: bool) {
     let (_reader, mut sender) = session.into_split().unwrap();
     sender.send(&Message::Bye { v: VERSION }).await.unwrap();
     wait_dial().await;
+
+    assert!(shared.state.lock().unwrap().connection_warning.is_none());
 
     // Successful authorization re-enables automatic Known recovery.
     dial(shared.clone(), address, expected, false);
@@ -2393,6 +2398,25 @@ fn transfer_id_history_has_a_hard_session_limit() {
 }
 
 #[test]
+fn connection_warning_and_action_error_survive_between_polls() {
+    for warning_first in [false, true] {
+        let mut state = Snapshot::new("test".into());
+        let warning = "paired identity key changed";
+        if warning_first {
+            state.set_connection_warning(warning.into());
+        }
+        state.set_error("folder is already shared");
+        if !warning_first {
+            state.set_connection_warning(warning.into());
+        }
+        let snapshot = serde_json::to_value(&state).unwrap();
+        assert_eq!(snapshot["error"], "folder is already shared");
+        assert_eq!(snapshot["connection_warning"], warning);
+        assert_eq!(snapshot["error_id"], 1);
+    }
+}
+
+#[test]
 fn repeated_snapshot_errors_have_distinct_event_ids() {
     let mut state = Snapshot::new("test".into());
     assert_eq!(state.error_id, 0);
@@ -2437,11 +2461,11 @@ async fn identity_conflict_rejects_probes_and_preserves_manual_feedback() {
         address.port() + 1
     };
     for (initiator, manual, expected, event) in [
-        (true, false, Some(pinned.device_id()), 1),
-        (true, false, None, 1),
-        (false, false, None, 1),
+        (true, false, Some(pinned.device_id()), 0),
+        (true, false, None, 0),
+        (false, false, None, 0),
+        (true, true, None, 1),
         (true, true, None, 2),
-        (true, true, None, 3),
     ] {
         let client = TcpStream::connect(address).await.unwrap();
         let (socket, _) = listener.accept().await.unwrap();
@@ -2483,10 +2507,13 @@ async fn identity_conflict_rejects_probes_and_preserves_manual_feedback() {
         let state = shared.state.lock().unwrap();
         assert!(state.pairing.is_none());
         assert_eq!(state.error_id, event);
-        assert_eq!(state.error.as_deref(), Some("paired identity key changed"));
         assert_eq!(
-            serde_json::to_value(&*state).unwrap()["error_is_background"],
-            !manual
+            state.error.as_deref(),
+            manual.then_some("paired identity key changed")
+        );
+        assert_eq!(
+            state.connection_warning.as_deref(),
+            Some("paired identity key changed")
         );
     }
 }

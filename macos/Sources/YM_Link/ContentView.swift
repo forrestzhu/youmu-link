@@ -220,7 +220,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.l(model.snapshot.peers.isEmpty ? "waiting_headset" : "choose_device"))
                     .font(.subheadline.weight(.medium))
-                if let warning = model.snapshot.connectionWarning {
+                if let warning = model.snapshot.visibleConnectionWarning {
                     Label(model.backendMessage(warning), systemImage: "exclamationmark.triangle")
                         .font(.caption).fixedSize(horizontal: false, vertical: true)
                 } else {
