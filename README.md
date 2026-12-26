@@ -6,7 +6,7 @@
 
 The Windows and macOS desktop companion for **Youmu VR Player** on Meta Quest 3 and 3S. Bring your computer's videos into your headset over your local network.
 
-[**Download YM_Link**](https://youmu.forrestzhu.com/ym-link/#download) · [Setup](docs/engineering/DISTRIBUTION.md) · [简体中文](docs/README.zh-CN.md) · [Youmu VR Player](https://youmu.forrestzhu.com/en/)
+[**Download YM_Link**](https://youmu.forrestzhu.com/ym-link/#download) · [Latest release](https://github.com/forrestzhu/youmu-link/releases/latest) · [Setup](docs/engineering/DISTRIBUTION.md) · [简体中文](docs/README.zh-CN.md) · [Youmu VR Player](https://youmu.forrestzhu.com/en/)
 
 [Get Youmu on Meta Quest](https://www.meta.com/experiences/youmu-vr-player/1376678865521014/) · [Engineering blog](https://youmu.forrestzhu.com/en/blog/)
 

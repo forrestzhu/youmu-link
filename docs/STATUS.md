@@ -2,9 +2,9 @@
 
 更新：2026-12-26。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
 
-[YML-042 0.2.1 发布](tasks/YML-042-release-021.md) verifying。8258bb7 的云端 Mac CI 通过。双平台 0.2.1 候选已加入补丁升级与同版本拒绝测试，待原生打包和签名清单核验。
+[YML-042 0.2.1 发布](tasks/archive/YML-042-release-021.md) done。[v0.2.1](https://github.com/forrestzhu/youmu-link/releases/tag/v0.2.1) 已设为最新稳定版。752a48b 三平台 CI、九项资产回读、签名更新清单验证通过。Mac 0.2.0 副本经公开入口升级成功，Windows 0.2.0 更新代码下载并验证安装包，实机自动安装未测。
 
-[YML-041 Windows 连接警告](tasks/archive/YML-041-windows-background-alert.md) done。Windows 后台警告移至连接区，两轮独立 CR 后已解决两端轮询间消息互相覆盖。[1158b93 Windows CI](https://github.com/forrestzhu/youmu-link/actions/runs/51724300385/job/159898391553) 主窗、构建、启动和打包通过。本机 verify、Swift 及 Mac 同签名更新启动通过。未发 Release。
+[YML-041 Windows 连接警告](tasks/archive/YML-041-windows-background-alert.md) done。Windows 后台警告移至连接区，两轮独立 CR 后已解决两端轮询间消息互相覆盖。[1158b93 Windows CI](https://github.com/forrestzhu/youmu-link/actions/runs/51724300385/job/159898391553) 主窗、构建、启动和打包通过。本机 verify、Swift 及 Mac 同签名更新启动通过。已纳入 0.2.1。
 
 [YML-040 macOS 后台弹窗](tasks/archive/YML-040-macos-background-alert.md) done。后台连接警告改在连接区显示，手动连接保留具体反馈。回环、Swift 15 项和 verify 通过，本机同签名更新启动，配置未变。截图无法唯一定位历史触发源，真机长期复现未验证。
 

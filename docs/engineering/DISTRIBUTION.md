@@ -4,9 +4,11 @@ YM_Link currently targets **Windows x64** and **macOS on Apple Silicon**. The bu
 
 ## Downloads
 
-[YM_Link 0.2.0](https://github.com/forrestzhu/youmu-link/releases/tag/v0.2.0) includes installers, ZIP archives, SHA-256 checksums and a signed update manifest. [Build and publication record](../tasks/archive/YML-038-release-020.md).
+[YM_Link 0.2.1](https://github.com/forrestzhu/youmu-link/releases/tag/v0.2.1) includes installers, ZIP archives, SHA-256 checksums and a signed update manifest. [Build and publication record](../tasks/archive/YML-042-release-021.md).
 
-Use the [download page](https://youmu.forrestzhu.com/ym-link/#download) for the latest published installers. Upgrading from 0.1.0 requires a manual install. Choose the EXE for Windows x64 or the DMG for an Apple silicon Mac.
+Installed Windows x64 and Apple silicon Mac apps running 0.2.0 can update automatically. Choose **Check & update** to start now. Once the update is ready, quit the app and reopen it. On Windows, choose **Exit** from the tray menu.
+
+For the 0.1.0 preview or portable Windows copies, use the [latest release](https://github.com/forrestzhu/youmu-link/releases/latest) to update manually. Choose the EXE for Windows x64 or the DMG for an Apple silicon Mac.
 
 ### Previous preview
 
@@ -71,7 +73,7 @@ Use Windows `--smoke-test` on a disposable test account or CI runner: it install
 
 The first upgrade from 0.1.0 requires a manual install. Starting with 0.2.0, YM_Link checks GitHub for stable versions by default. Users can disable checks, trigger a check and update, or cancel a staged update. The check uses a fixed release URL. GitHub receives normal request metadata including IP address. No video, directory, identity or pairing data is sent. Offline use remains available.
 
-The apps download a signed manifest from the [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at `releases/latest/download/ym-link-update.json`. Only a strictly newer stable x.y.z is eligible. Each client derives its own fixed asset URL from the tag vX.Y.Z and revision. The envelope contains base64 payload bytes and a DER P-256 signature over those bytes using SHA-256. The trusted public key ships in both applications. The clients check the exact size and SHA-256 of the selected package before installation. This signature is independent of Windows Authenticode and Apple notarization. The 0.2.0 packages lack both.
+The apps download a signed manifest from the [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at `releases/latest/download/ym-link-update.json`. Only a strictly newer stable x.y.z is eligible. Each client derives its own fixed asset URL from the tag vX.Y.Z and revision. The envelope contains base64 payload bytes and a DER P-256 signature over those bytes using SHA-256. The trusted public key ships in both applications. The clients check the exact size and SHA-256 of the selected package before installation. This signature is independent of Windows Authenticode and Apple notarization. The 0.2.0 and 0.2.1 packages lack both.
 
 - Windows x64 requires a matching per-user installation. On exit it launches the verified [Inno installer](https://jrsoftware.org/ishelp/topic_setupcmdline.htm) without requesting a restart. Closing to the tray leaves the app running. Portable users receive a download link.
 - macOS arm64 uses the sealed app inside the ZIP. On exit the updater verifies the bundle and swaps it into the writable original location. Move the app off the DMG first. A failed check leaves the original in place. A new signing identity may require reauthorizing screen recording.
