@@ -69,7 +69,7 @@ Use Windows `--smoke-test` on a disposable test account or CI runner: it install
 
 ## Desktop update channel (0.2.0)
 
-The first upgrade from 0.1.0 requires a manual install. YM_Link 0.2.0 checks GitHub for stable versions by default. Users can disable checks, trigger a check and update, or cancel a staged update. The check uses a fixed release URL. GitHub receives normal request metadata including IP address. No video, directory, identity or pairing data is sent. Offline use remains available.
+The first upgrade from 0.1.0 requires a manual install. Starting with 0.2.0, YM_Link checks GitHub for stable versions by default. Users can disable checks, trigger a check and update, or cancel a staged update. The check uses a fixed release URL. GitHub receives normal request metadata including IP address. No video, directory, identity or pairing data is sent. Offline use remains available.
 
 The apps download a signed manifest from the [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at `releases/latest/download/ym-link-update.json`. Only a strictly newer stable x.y.z is eligible. Each client derives its own fixed asset URL from the tag vX.Y.Z and revision. The envelope contains base64 payload bytes and a DER P-256 signature over those bytes using SHA-256. The trusted public key ships in both applications. The clients check the exact size and SHA-256 of the selected package before installation. This signature is independent of Windows Authenticode and Apple notarization. The 0.2.0 packages lack both.
 

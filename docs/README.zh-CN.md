@@ -26,4 +26,4 @@ YM_Link 是 Youmu VR Player（游目）的 Windows / macOS 桌面伴侣，与 Me
 
 [反馈问题](https://github.com/forrestzhu/youmu-link/issues) · [开发指南](engineering/DEVELOPMENT.md) · [文档索引](README.md) · [Apache-2.0](../LICENSE) · [第三方许可](../THIRD_PARTY_NOTICES.md)
 
-0.2.0 默认从 GitHub 检查更新。可在应用中关闭自动更新，或在退出前取消待安装的更新。已发布的 0.1.0 需要手动升级一次。[更新说明](engineering/DISTRIBUTION.md#desktop-update-channel-020)
+从 0.2.0 起，YM_Link 默认从 GitHub 检查更新。可在应用中关闭自动更新，或在退出前取消待安装的更新。已发布的 0.1.0 需要手动升级一次。[更新说明](engineering/DISTRIBUTION.md#desktop-update-channel-020)

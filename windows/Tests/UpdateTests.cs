@@ -40,6 +40,9 @@ internal static class UpdateTests
             return JsonSerializer.SerializeToUtf8Bytes(new { payload, signature });
         }
         LinkRelease? Verify(byte[] data) => LinkRelease.Verify(data, key.ExportSubjectPublicKeyInfoPem(), new Version(0, 2, 0, 0));
+        var patch = Envelope("0.2.1");
+        Assert(Verify(patch)?.Url.AbsolutePath.EndsWith("/v0.2.1/YM_Link-0.2.1-windows-x64-bbbbbbbbbbbb-setup.exe") == true);
+        Assert(LinkRelease.Verify(patch, key.ExportSubjectPublicKeyInfoPem(), new Version(0, 2, 1, 0)) == null);
         var update = Verify(Envelope("0.10.0"))!;
         Assert(LinkRelease.Verify(Envelope("0.10.0"), key.ExportSubjectPublicKeyInfoPem(), new Version(0, 2, 0), "0.10.0") == null);
         Assert(LinkRelease.Verify(Envelope("0.10.1"), key.ExportSubjectPublicKeyInfoPem(), new Version(0, 2, 0), "0.10.0") != null);

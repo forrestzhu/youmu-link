@@ -24,6 +24,9 @@ final class UpdateTests: XCTestCase {
         func verify(_ value: Data) throws -> LinkRelease? {
             try LinkRelease.verified(value, publicKey: key, current: "0.2.0")
         }
+        let patch = try release(data, "0.2.1")
+        XCTAssertEqual(try verify(patch)?.url.lastPathComponent, "YM_Link-0.2.1-macos-arm64-bbbbbbbbbbbb.zip")
+        XCTAssertNil(try LinkRelease.verified(patch, publicKey: key, current: "0.2.1"))
         let next = try XCTUnwrap(verify(release(data)))
         XCTAssertNil(try LinkRelease.verified(release(data), publicKey: key, current: "0.2.0", skipped: "0.10.0"))
         XCTAssertNotNil(try LinkRelease.verified(release(data, "0.10.1"), publicKey: key, current: "0.2.0", skipped: "0.10.0"))

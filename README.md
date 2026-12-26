@@ -38,4 +38,4 @@ Find your computer on the same network, enter a four-digit pairing code and reco
 
 Original code: [Apache-2.0](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-YM_Link 0.2.0 checks GitHub for signed updates by default. Turn this off in the app or cancel a pending update before quitting. The published 0.1.0 preview requires a manual upgrade. See [update details](docs/engineering/DISTRIBUTION.md#desktop-update-channel-020).
+Starting with 0.2.0, YM_Link checks GitHub for signed updates by default. Turn this off in the app or cancel a pending update before quitting. The published 0.1.0 preview requires a manual upgrade. See [update details](docs/engineering/DISTRIBUTION.md#desktop-update-channel-020).

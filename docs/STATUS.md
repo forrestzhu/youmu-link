@@ -1,6 +1,8 @@
 # 当前进度
 
-更新：2026-12-25。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+更新：2026-12-26。仅记录最近实测事实、未关闭问题与下一步；详细证据见任务。
+
+[YML-042 0.2.1 发布](tasks/YML-042-release-021.md) verifying。8258bb7 的云端 Mac CI 通过。双平台 0.2.1 候选已加入补丁升级与同版本拒绝测试，待原生打包和签名清单核验。
 
 [YML-041 Windows 连接警告](tasks/archive/YML-041-windows-background-alert.md) done。Windows 后台警告移至连接区，两轮独立 CR 后已解决两端轮询间消息互相覆盖。[1158b93 Windows CI](https://github.com/forrestzhu/youmu-link/actions/runs/51724300385/job/159898391553) 主窗、构建、启动和打包通过。本机 verify、Swift 及 Mac 同签名更新启动通过。未发 Release。
 
